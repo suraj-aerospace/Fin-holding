@@ -1,0 +1,2505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>1:1 3D-Printed Fin Alignment Jig — 900 mm G135 Rocket CAD &amp; STL Exporter</title>
+
+  <!-- Tailwind CSS & Technical Engineering Fonts -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #0f172a;
+      color: #f1f5f9;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .app-shell {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      min-width: 0;
+      min-height: 0;
+    }
+
+    #viewport {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      min-width: 0;
+      min-height: 0;
+      touch-action: none;
+      background: radial-gradient(circle at 50% 42%, #1a2942 0%, #111c30 58%, #0b1322 100%);
+      cursor: grab;
+    }
+
+    #viewport:active {
+      cursor: grabbing;
+    }
+
+    #viewport canvas {
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
+    }
+
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    /* Precision CAD Range Sliders */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 9999px;
+      background: rgba(148, 163, 184, 0.25);
+      border: 1px solid rgba(14, 165, 233, 0.28);
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 17px;
+      height: 17px;
+      border-radius: 9999px;
+      background: #0ea5e9;
+      border: 2px solid #0f172a;
+      box-shadow: 0 0 10px rgba(14, 165, 233, 0.72);
+      margin-top: -6.5px;
+      transition: transform 0.14s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    /* Slim Dark Engineering Scrollbars */
+    .cad-scroll::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    .cad-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .cad-scroll::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.3);
+      border-radius: 9999px;
+    }
+    .cad-scroll::-webkit-scrollbar-thumb:hover {
+      background: rgba(14, 165, 233, 0.55);
+    }
+
+    .callout-pin {
+      will-change: transform, opacity;
+      transition: opacity 0.14s ease, background-color 0.14s ease;
+    }
+
+    .selectable-code {
+      user-select: text;
+      -webkit-user-select: text;
+      touch-action: pan-y;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app-shell">
+    <!-- Full-Viewport Guaranteed-Size 3D WebGL Canvas -->
+    <div id="viewport"></div>
+
+    <!-- Projected 2D Engineering Callout Badges & SVG Leader Lines -->
+    <svg id="leader-svg" class="fixed inset-0 w-full h-full pointer-events-none z-10"></svg>
+    <div id="labels-layer" class="fixed inset-0 pointer-events-none overflow-hidden z-10"></div>
+
+    <!-- Top-Center Engineering Title Header -->
+    <header class="fixed top-3 left-1/2 -translate-x-1/2 z-20 pointer-events-none max-w-[calc(100vw-7.5rem)]">
+      <div class="pointer-events-auto flex items-center gap-2.5 px-3.5 py-2 rounded-2xl bg-slate-950/88 backdrop-blur-md border border-sky-500/35 shadow-2xl">
+        <div class="w-8 h-8 rounded-xl bg-sky-500/15 border border-sky-400/40 flex items-center justify-center shrink-0">
+          <svg class="w-4 h-4 text-sky-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 2v7m8.66 8l-6.06-3.5M3.34 17l6.06-3.5" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-xs sm:text-sm font-bold tracking-tight text-white truncate">2-Part Interlocking Fin Alignment Jig</h1>
+            <span id="header-slot-badge" class="hidden sm:inline-block font-mono-tech text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40 shrink-0">
+              4.6 mm SLOT • 120.00°
+            </span>
+          </div>
+          <p class="font-mono-tech text-[10px] text-slate-300 truncate">
+            Ø57.40 CRADLE | 9.73° TE RAMP | 9 mm EPOXY RELIEF | ZERO-SUPPORT PETG
+          </p>
+        </div>
+      </div>
+    </header>
+
+    <!-- Left & Right Collapsible Panel Toggle Buttons -->
+    <button id="left-toggle-btn" aria-label="Toggle Left Controls Panel"
+      class="fixed top-3 left-3 z-30 p-2.5 rounded-2xl bg-slate-950/88 hover:bg-slate-800 backdrop-blur-md border border-sky-500/40 text-slate-100 shadow-xl transition active:scale-95">
+      <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+      </svg>
+    </button>
+
+    <button id="right-toggle-btn" aria-label="Toggle Right Specs & STL Exporter"
+      class="fixed top-3 right-3 z-30 p-2.5 rounded-2xl bg-slate-950/88 hover:bg-slate-800 backdrop-blur-md border border-sky-500/40 text-slate-100 shadow-xl transition active:scale-95">
+      <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+      </svg>
+    </button>
+
+    <!-- LEFT COLLAPSIBLE CONTROL PANEL -->
+    <aside id="left-panel"
+      class="fixed top-16 left-3 z-20 w-[calc(100vw-1.5rem)] sm:w-[20.5rem] max-h-[calc(100vh-5.5rem)] flex flex-col rounded-2xl bg-slate-950/90 backdrop-blur-xl border border-slate-700/75 shadow-2xl overflow-hidden transition-all duration-200 origin-top-left">
+      <div class="p-3 space-y-3 overflow-y-auto cad-scroll">
+
+        <!-- 1. Fin Slot Clearance Selector -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-semibold uppercase tracking-wider text-sky-400">Fin Slot Clearance (Live CAD/STL)</span>
+            <span id="slot-val-tag" class="font-mono-tech text-[10px] font-bold text-amber-300">4.6 mm</span>
+          </div>
+          <div class="grid grid-cols-1 gap-1 p-1 rounded-xl bg-slate-900 border border-slate-700/70">
+            <button data-slot="bare"
+              class="slot-btn w-full py-1.5 px-2.5 rounded-lg text-left text-[11px] font-medium text-slate-400 hover:text-white border border-transparent flex items-center justify-between transition">
+              <span>Bare 4.0 mm Balsa</span>
+              <span class="font-mono-tech text-[10px]">4.3 mm slot</span>
+            </button>
+            <button data-slot="papered"
+              class="slot-btn w-full py-1.5 px-2.5 rounded-lg text-left text-[11px] font-semibold bg-sky-500/25 text-sky-200 border border-sky-400/50 flex items-center justify-between transition">
+              <span>Kraft Papered (Recommended)</span>
+              <span class="font-mono-tech text-[10px]">4.6 mm slot</span>
+            </button>
+            <button data-slot="glassed"
+              class="slot-btn w-full py-1.5 px-2.5 rounded-lg text-left text-[11px] font-medium text-slate-400 hover:text-white border border-transparent flex items-center justify-between transition">
+              <span>2 oz Fiberglassed Balsa</span>
+              <span class="font-mono-tech text-[10px]">4.9 mm slot</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 2. Step-by-Step Gluing Workflow & Assembly Sequence -->
+        <div class="p-2.5 rounded-xl bg-slate-900/90 border border-sky-500/35 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-amber-400">Gluing Workflow Steps</span>
+            <span id="step-status-tag" class="font-mono-tech text-[10px] text-emerald-300">STEP 3/4</span>
+          </div>
+
+          <div id="step-desc-box" class="text-[11px] text-slate-300 leading-snug bg-slate-950/85 border border-slate-800 rounded-lg px-2.5 py-1.5">
+            Upper Locking Crown seated at Y=68–88 mm; 3 indexing legs locked into Base Jig sockets for 0.00° twist.
+          </div>
+
+          <div class="flex items-center gap-1.5">
+            <button id="btn-play-seq"
+              class="flex-1 py-1.5 px-2.5 rounded-lg bg-gradient-to-r from-sky-500 to-cyan-500 hover:from-sky-400 hover:to-cyan-400 active:scale-[0.98] text-slate-950 text-xs font-bold flex items-center justify-center gap-1.5 transition shadow-md shadow-sky-500/20">
+              <svg id="seq-icon" class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M8 5v14l11-7z" />
+              </svg>
+              <span id="seq-label">Play Assembly Sequence</span>
+            </button>
+            <button id="btn-reset-seq"
+              class="py-1.5 px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600/60 text-xs font-semibold text-slate-200 transition">
+              Reset
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-1">
+            <button data-step="1" class="step-btn py-1.5 px-2 rounded-lg text-[10px] font-medium text-slate-300 hover:text-white bg-slate-800/70 hover:bg-slate-800 border border-transparent text-left transition">
+              1. Seat Body Tube
+            </button>
+            <button data-step="2" class="step-btn py-1.5 px-2 rounded-lg text-[10px] font-medium text-slate-300 hover:text-white bg-slate-800/70 hover:bg-slate-800 border border-transparent text-left transition">
+              2. Insert 3× Fins
+            </button>
+            <button data-step="3" class="step-btn py-1.5 px-2 rounded-lg text-[10px] font-semibold bg-amber-500/20 text-amber-200 border border-amber-400/45 text-left transition">
+              3. Lock Crown
+            </button>
+            <button data-step="4" class="step-btn py-1.5 px-2 rounded-lg text-[10px] font-medium text-slate-300 hover:text-white bg-slate-800/70 hover:bg-slate-800 border border-transparent text-left transition">
+              4. Epoxy Fillets
+            </button>
+          </div>
+
+          <!-- Step 5: Exploded View Slider -->
+          <div class="pt-1.5 border-t border-slate-800 space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-semibold text-slate-200">5. Exploded View</span>
+              <span id="explode-val" class="font-mono-tech text-[11px] font-bold text-sky-400">0%</span>
+            </div>
+            <input id="slider-explode" type="range" min="0" max="100" value="0" class="w-full" />
+          </div>
+        </div>
+
+        <!-- 3. Visibility Toggles -->
+        <div class="space-y-1.5">
+          <span class="text-[10px] font-semibold uppercase tracking-wider text-sky-400">Display &amp; Reference Layers</span>
+          <div class="grid grid-cols-2 gap-1.5">
+            <label class="flex items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-900/80 hover:bg-slate-800/80 border border-slate-700/60 cursor-pointer transition">
+              <span class="text-[11px] font-medium text-slate-200">Body Tube</span>
+              <input id="tog-tube" type="checkbox" checked class="w-4 h-4 accent-sky-500 rounded cursor-pointer" />
+            </label>
+            <label class="flex items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-900/80 hover:bg-slate-800/80 border border-slate-700/60 cursor-pointer transition">
+              <span class="text-[11px] font-medium text-slate-200">3× Balsa Fins</span>
+              <input id="tog-fins" type="checkbox" checked class="w-4 h-4 accent-sky-500 rounded cursor-pointer" />
+            </label>
+            <label class="flex items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-900/80 hover:bg-slate-800/80 border border-slate-700/60 cursor-pointer transition">
+              <span class="text-[11px] font-medium text-slate-200">MMT &amp; Rings</span>
+              <input id="tog-mmt" type="checkbox" checked class="w-4 h-4 accent-sky-500 rounded cursor-pointer" />
+            </label>
+            <label class="flex items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-900/80 hover:bg-slate-800/80 border border-slate-700/60 cursor-pointer transition">
+              <span class="text-[11px] font-medium text-slate-200">Upper Crown</span>
+              <input id="tog-crown" type="checkbox" checked class="w-4 h-4 accent-amber-500 rounded cursor-pointer" />
+            </label>
+            <label class="flex items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-900/80 hover:bg-slate-800/80 border border-slate-700/60 cursor-pointer transition">
+              <span class="text-[11px] font-medium text-slate-200">X-Ray Tube</span>
+              <input id="tog-xray" type="checkbox" checked class="w-4 h-4 accent-sky-500 rounded cursor-pointer" />
+            </label>
+            <label class="flex items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-900/80 hover:bg-slate-800/80 border border-slate-700/60 cursor-pointer transition">
+              <span class="text-[11px] font-medium text-slate-200">120° &amp; Pins</span>
+              <input id="tog-callouts" type="checkbox" checked class="w-4 h-4 accent-sky-500 rounded cursor-pointer" />
+            </label>
+          </div>
+        </div>
+
+        <!-- 4. Camera Presets -->
+        <div class="space-y-1.5">
+          <span class="text-[10px] font-semibold uppercase tracking-wider text-sky-400">Camera Presets</span>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button data-cam="iso" class="cam-btn py-1.5 px-2 rounded-xl text-[11px] font-semibold bg-sky-500/25 text-sky-200 border border-sky-400/45 transition">
+              Isometric 3/4
+            </button>
+            <button data-cam="top" class="cam-btn py-1.5 px-2 rounded-xl text-[11px] font-medium text-slate-300 hover:text-white bg-slate-900 hover:bg-slate-800 border border-slate-700/60 transition">
+              Top 120° View
+            </button>
+            <button data-cam="ramp" class="cam-btn py-1.5 px-2 rounded-xl text-[11px] font-medium text-slate-300 hover:text-white bg-slate-900 hover:bg-slate-800 border border-slate-700/60 transition">
+              9.73° Ramp Side
+            </button>
+            <button data-cam="fillet" class="cam-btn py-1.5 px-2 rounded-xl text-[11px] font-medium text-slate-300 hover:text-white bg-slate-900 hover:bg-slate-800 border border-slate-700/60 transition">
+              Fillet Relief Zoom
+            </button>
+            <button data-cam="bed" class="cam-btn col-span-2 py-1.5 px-2 rounded-xl text-[11px] font-semibold text-emerald-200 bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/45 transition">
+              Print-Bed Layout Preview (220 × 220 mm)
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </aside>
+
+    <!-- RIGHT COLLAPSIBLE PANEL (3 Tabs: Specs & Fit | Export 3D STL | OpenSCAD Code) -->
+    <aside id="right-panel"
+      class="fixed top-16 right-3 z-20 w-[calc(100vw-1.5rem)] sm:w-[22.5rem] max-h-[calc(100vh-5.5rem)] flex flex-col rounded-2xl bg-slate-950/90 backdrop-blur-xl border border-slate-700/75 shadow-2xl overflow-hidden transition-all duration-200 origin-top-right">
+
+      <!-- Tab Switcher -->
+      <div class="grid grid-cols-3 gap-1 p-2 bg-slate-900/90 border-b border-slate-800 shrink-0">
+        <button data-rtab="specs" class="rtab-btn py-1.5 px-1.5 rounded-xl text-[11px] font-semibold bg-sky-500/25 text-sky-200 border border-sky-400/45 transition">
+          Specs &amp; Fit
+        </button>
+        <button data-rtab="stl" class="rtab-btn py-1.5 px-1.5 rounded-xl text-[11px] font-semibold text-slate-400 hover:text-white border border-transparent transition">
+          Export 3D STL
+        </button>
+        <button data-rtab="scad" class="rtab-btn py-1.5 px-1.5 rounded-xl text-[11px] font-semibold text-slate-400 hover:text-white border border-transparent transition">
+          OpenSCAD
+        </button>
+      </div>
+
+      <div class="p-3 space-y-3 overflow-y-auto cad-scroll">
+
+        <!-- TAB 1: SPECS & FIT -->
+        <div id="rtab-specs" class="space-y-3">
+          <div class="grid grid-cols-2 gap-1.5">
+            <div class="p-2 rounded-xl bg-slate-900 border border-slate-700/70">
+              <div class="text-[9px] uppercase tracking-wider text-slate-400">Tube Cradle Bore</div>
+              <div class="font-mono-tech text-xs font-bold text-white">Ø57.40 mm</div>
+              <div class="font-mono-tech text-[9px] text-emerald-300">0.40 mm slip fit</div>
+            </div>
+            <div class="p-2 rounded-xl bg-slate-900 border border-slate-700/70">
+              <div class="text-[9px] uppercase tracking-wider text-slate-400">Active Fin Slot</div>
+              <div id="spec-slot-val" class="font-mono-tech text-xs font-bold text-amber-300">4.60 mm</div>
+              <div id="spec-slot-sub" class="font-mono-tech text-[9px] text-slate-400">Kraft Papered</div>
+            </div>
+            <div class="p-2 rounded-xl bg-slate-900 border border-slate-700/70">
+              <div class="text-[9px] uppercase tracking-wider text-slate-400">TE Support Ramp</div>
+              <div class="font-mono-tech text-xs font-bold text-sky-300">9.73° Slope</div>
+              <div class="font-mono-tech text-[9px] text-slate-400">Y11.54 → Y21.40</div>
+            </div>
+            <div class="p-2 rounded-xl bg-slate-900 border border-slate-700/70">
+              <div class="text-[9px] uppercase tracking-wider text-slate-400">Epoxy Relief Zone</div>
+              <div class="font-mono-tech text-xs font-bold text-emerald-300">9.0 × 18 mm</div>
+              <div class="font-mono-tech text-[9px] text-slate-400">r = 28.5–37.5 open</div>
+            </div>
+          </div>
+
+          <div class="rounded-xl border border-slate-700/70 overflow-hidden bg-slate-900/80">
+            <table class="w-full text-left text-[11px]">
+              <tbody class="divide-y divide-slate-800/80">
+                <tr>
+                  <td class="px-2.5 py-1.5 text-slate-400">Fin Angular Spacing</td>
+                  <td class="px-2.5 py-1.5 font-mono-tech font-semibold text-white text-right">3× 120.00° (0/120/240°)</td>
+                </tr>
+                <tr>
+                  <td class="px-2.5 py-1.5 text-slate-400">Aft Fin Offset (Root)</td>
+                  <td class="px-2.5 py-1.5 font-mono-tech font-semibold text-white text-right">10.00 mm (Y10–Y135)</td>
+                </tr>
+                <tr>
+                  <td class="px-2.5 py-1.5 text-slate-400">Retainer Bore Hole</td>
+                  <td class="px-2.5 py-1.5 font-mono-tech font-semibold text-sky-300 text-right">Ø44.0 mm (Clears Ø37)</td>
+                </tr>
+                <tr>
+                  <td class="px-2.5 py-1.5 text-slate-400">Base Jig Footprint</td>
+                  <td class="px-2.5 py-1.5 font-mono-tech font-semibold text-white text-right">153 × 184 × 52 mm</td>
+                </tr>
+                <tr>
+                  <td class="px-2.5 py-1.5 text-slate-400">Upper Crown Span</td>
+                  <td class="px-2.5 py-1.5 font-mono-tech font-semibold text-white text-right">122 × 142 × 47.5 mm</td>
+                </tr>
+                <tr>
+                  <td class="px-2.5 py-1.5 text-slate-400">2-Part Nested Bed</td>
+                  <td class="px-2.5 py-1.5 font-mono-tech font-semibold text-emerald-300 text-right">204 × 204 mm (&lt;220)</td>
+                </tr>
+                <tr>
+                  <td class="px-2.5 py-1.5 text-slate-400">Indexing Leg Lock</td>
+                  <td class="px-2.5 py-1.5 font-mono-tech font-semibold text-amber-300 text-right">3× 5.5 mm (0.25 clr)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="p-2.5 rounded-xl bg-slate-900/85 border border-slate-700/70 text-[11px] text-slate-300 space-y-1 leading-relaxed">
+            <div class="text-[10px] font-semibold uppercase tracking-wider text-emerald-400">Recommended Slicer Settings</div>
+            <p><strong class="text-white">PETG / PLA+:</strong> 0.20 mm layer height, 4 walls, 25% gyroid infill, <strong class="text-emerald-300">ZERO supports</strong>. Part 2 exports pre-flipped upside-down onto Z=0 with indexing legs pointing straight up.</p>
+          </div>
+        </div>
+
+        <!-- TAB 2: BINARY STL EXPORTER -->
+        <div id="rtab-stl" class="space-y-2.5 hidden">
+          <div class="p-2.5 rounded-xl bg-sky-500/10 border border-sky-400/35 text-[11px] text-sky-200 leading-relaxed">
+            Watertight <strong class="text-white">Binary STL</strong> meshes in exact <span class="font-mono-tech font-semibold">1.00 mm</span> Z-up scale, auto-aligned flat on <span class="font-mono-tech font-semibold">Z = 0.0</span> for active slot width (<span id="stl-slot-span" class="font-mono-tech font-bold text-amber-300">4.6 mm</span>).
+          </div>
+
+          <button data-stl="baseJig"
+            class="stl-btn w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-sky-500 to-cyan-600 hover:from-sky-400 hover:to-cyan-500 active:scale-[0.98] text-white text-xs font-semibold shadow-lg shadow-sky-500/20 flex items-center justify-between gap-2 transition">
+            <span class="flex items-center gap-2 text-left">
+              <span class="w-2.5 h-2.5 rounded-full bg-white shrink-0"></span>
+              Part 1: Aft Base Alignment Jig (.stl)
+            </span>
+            <span class="font-mono-tech text-[10px] bg-white/15 px-1.5 py-0.5 rounded shrink-0">Z=0 Flat</span>
+          </button>
+
+          <button data-stl="upperCrown"
+            class="stl-btn w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 active:scale-[0.98] text-slate-950 text-xs font-bold shadow-lg shadow-amber-500/20 flex items-center justify-between gap-2 transition">
+            <span class="flex items-center gap-2 text-left">
+              <span class="w-2.5 h-2.5 rounded-full bg-slate-950 shrink-0"></span>
+              Part 2: Upper Locking Crown (.stl)
+            </span>
+            <span class="font-mono-tech text-[10px] bg-slate-950/15 px-1.5 py-0.5 rounded shrink-0">Flipped Z=0</span>
+          </button>
+
+          <button data-stl="plate"
+            class="stl-btn w-full py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-emerald-500/50 text-xs font-semibold text-emerald-200 flex items-center justify-between gap-2 transition">
+            <span class="flex items-center gap-2 text-left">
+              <svg class="w-4 h-4 shrink-0 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3" />
+              </svg>
+              Complete 2-Part Print Plate (.stl)
+            </span>
+            <span class="font-mono-tech text-[10px] text-emerald-300 shrink-0">204×204</span>
+          </button>
+
+          <p class="text-[10px] text-slate-400 leading-relaxed pt-1">
+            <strong>Pro Tip:</strong> Wax or rub a light coat of petroleum jelly inside the fin channels before gluing so stray epoxy drips wipe off cleanly after curing.
+          </p>
+        </div>
+
+        <!-- TAB 3: PARAMETRIC OPENSCAD CODE -->
+        <div id="rtab-scad" class="space-y-2 hidden">
+          <div class="flex items-center gap-1.5">
+            <button id="btn-copy-scad"
+              class="flex-1 py-2 px-3 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/45 text-xs font-semibold text-sky-200 transition">
+              Copy Code
+            </button>
+            <button id="btn-dl-scad"
+              class="flex-1 py-2 px-3 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/45 text-xs font-semibold text-amber-200 transition">
+              Download .scad
+            </button>
+          </div>
+          <pre id="scad-block"
+            class="selectable-code p-2.5 rounded-xl bg-slate-950 border border-slate-800 font-mono-tech text-[10px] leading-relaxed text-sky-200/95 overflow-auto max-h-[52vh] cad-scroll whitespace-pre"></pre>
+        </div>
+
+      </div>
+    </aside>
+
+    <!-- Clicked Part HUD Inspector -->
+    <section id="part-hud"
+      class="fixed bottom-12 left-1/2 -translate-x-1/2 z-20 w-[calc(100vw-2rem)] max-w-md rounded-2xl bg-slate-950/95 backdrop-blur-xl border border-sky-400/55 shadow-2xl px-3.5 py-2.5 hidden">
+      <div class="flex items-start justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <span id="hud-swatch" class="w-3 h-3 rounded-full ring-2 ring-white/30 shrink-0"></span>
+          <div class="min-w-0">
+            <h2 id="hud-title" class="text-xs font-bold text-white truncate">Component</h2>
+            <p id="hud-dims" class="font-mono-tech text-[10px] text-sky-300 truncate">Dimensions</p>
+          </div>
+        </div>
+        <button id="hud-close" class="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800" aria-label="Close">
+          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <p id="hud-desc" class="text-[11px] text-slate-300 leading-snug mt-1"></p>
+    </section>
+
+    <!-- Bottom-Left Live WebGL & Print-Bed Bounding Box Status Badge -->
+    <div id="webgl-status"
+      class="fixed bottom-3 left-3 z-20 inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-950/88 backdrop-blur-md border border-emerald-500/45 font-mono-tech text-[10px] font-semibold text-emerald-300 shadow-lg">
+      <span id="webgl-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+      <span id="webgl-text">Loading Three.js...</span>
+    </div>
+
+    <!-- Bottom-Center Subtle Interaction Guide -->
+    <div class="fixed bottom-3 left-1/2 -translate-x-1/2 z-10 hidden xl:flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-slate-950/75 backdrop-blur-md border border-slate-700/60 text-[11px] text-slate-300 pointer-events-none">
+      <span><strong class="text-white">Drag</strong> Orbit</span>
+      <span class="text-slate-600">•</span>
+      <span><strong class="text-white">Wheel/Pinch</strong> Zoom</span>
+      <span class="text-slate-600">•</span>
+      <span><strong class="text-white">Right/2-Finger</strong> Pan</span>
+      <span class="text-slate-600">•</span>
+      <span><strong class="text-white">Click Part</strong> Inspect</span>
+    </div>
+
+    <!-- Non-Blocking Toast Feedback Box -->
+    <div id="toast-box"
+      class="fixed bottom-14 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl bg-slate-950/95 border border-sky-400/55 text-xs font-medium text-white shadow-2xl opacity-0 pointer-events-none transition-all duration-200 translate-y-2 flex items-center gap-2">
+      <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+      <span id="toast-msg">Ready</span>
+    </div>
+  </div>
+
+  <!-- Three.js r128 Dynamic Loader with Automatic CDN Fallback + Self-Contained CAD Engine -->
+  <script>
+    'use strict';
+
+    // =========================================================================
+    // 1. MULTI-CDN THREE.JS R128 LOADER (cdnjs -> unpkg -> jsdelivr)
+    // =========================================================================
+    function loadScript(url, onOk, onErr) {
+      var s = document.createElement('script');
+      s.src = url;
+      s.async = true;
+      s.onload = onOk;
+      s.onerror = onErr;
+      document.head.appendChild(s);
+    }
+
+    function setStatus(ok, text) {
+      var box = document.getElementById('webgl-status');
+      var dot = document.getElementById('webgl-dot');
+      var txt = document.getElementById('webgl-text');
+      if (!box || !dot || !txt) return;
+      txt.textContent = text;
+      if (ok) {
+        box.className = 'fixed bottom-3 left-3 z-20 inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-950/88 backdrop-blur-md border border-emerald-500/45 font-mono-tech text-[10px] font-semibold text-emerald-300 shadow-lg';
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+      } else {
+        box.className = 'fixed bottom-3 left-3 z-20 inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-red-950/95 backdrop-blur-md border border-red-400/60 font-mono-tech text-[10px] font-semibold text-red-200 shadow-lg';
+        dot.className = 'w-2 h-2 rounded-full bg-red-400';
+      }
+    }
+
+    function showFatalError(msg) {
+      setStatus(false, 'WebGL Unavailable');
+      var vp = document.getElementById('viewport');
+      if (vp) {
+        vp.innerHTML =
+          '<div class="flex items-center justify-center w-full h-full p-6">' +
+            '<div class="max-w-md p-5 rounded-2xl bg-slate-950/95 border border-red-500/50 text-center space-y-2 shadow-2xl">' +
+              '<div class="text-sm font-bold text-red-300">3D Viewport Unavailable</div>' +
+              '<p class="text-xs text-slate-300 leading-relaxed">' + msg + '</p>' +
+            '</div>' +
+          '</div>';
+      }
+    }
+
+    (function bootstrapThree() {
+      var cdns = [
+        'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',
+        'https://unpkg.com/three@0.128.0/build/three.min.js',
+        'https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js'
+      ];
+      if (window.THREE) {
+        startFinJigCAD();
+        return;
+      }
+      function tryIdx(idx) {
+        if (idx >= cdns.length) {
+          showFatalError('Unable to load Three.js from CDN. Please verify your internet connection and reload.');
+          return;
+        }
+        loadScript(
+          cdns[idx],
+          function () {
+            if (window.THREE) startFinJigCAD();
+            else tryIdx(idx + 1);
+          },
+          function () { tryIdx(idx + 1); }
+        );
+      }
+      tryIdx(0);
+    })();
+
+    // =========================================================================
+    // 2. MAIN 1:1 FIN ALIGNMENT JIG 3D CAD APPLICATION
+    // =========================================================================
+    function startFinJigCAD() {
+      // -----------------------------------------------------------------------
+      // A. EXACT VERIFIED 1:1 MILLIMETER DIMENSIONS
+      //    Rocket axial coordinate h:
+      //      h = -4.0 mm -> Bottom of Base Jig floor
+      //      h =  0.0 mm -> Aft end of Ø57.0 mm Kraft body tube
+      //      h = 10.0 mm -> Fin root trailing edge (CR-1 sits h=10..14)
+      //      h = 135.0 mm -> Fin root leading edge (CR-2 sits h=135..139)
+      //    World Y-axis centered at h = 65.0 mm (y = h - 65.0)
+      // -----------------------------------------------------------------------
+      var Y_OFF = -65.0;
+      function hY(h) { return h + Y_OFF; }
+
+      var SLOT_PRESETS = {
+        bare:    { label: 'Bare 4.0 mm Balsa',       finT: 4.0, slotW: 4.3 },
+        papered: { label: 'Kraft Papered Balsa',     finT: 4.3, slotW: 4.6 },
+        glassed: { label: '2 oz Fiberglassed Balsa', finT: 4.6, slotW: 4.9 }
+      };
+
+      var D = {
+        // Rocket Airframe & MMT Reference
+        tubeOD: 57.0,   tubeR: 28.50,
+        tubeID: 54.0,   tubeIR: 27.00,
+        tubeLen: 220.0,
+        mmtOD: 31.4,    mmtR: 15.70,
+        mmtID: 29.4,    mmtIR: 14.70,
+        crOD: 53.8,     crR: 26.90,
+        crID: 31.5,     crIR: 15.75,
+        cr1H0: 10.0,    cr2H0: 135.0,   crThick: 4.0,
+
+        // 3x TTW Balsa Fin Geometry
+        finAnglesDeg: [0, 120, 240],
+        towerAnglesDeg: [60, 180, 300],
+        finRootH0: 10.0,
+        finRootH1: 135.0,
+        finTipH0: 22.0,
+        finTipH1: 70.0,
+        finSemiSpan: 70.0, // r = 28.5 to 98.5 (Total Span = 197.0 mm)
+        finTabH0: 14.0,
+        finTabH1: 135.0,
+        teSlope: 12.0 / 70.0, // tan(9.7276 deg)
+
+        // Part 1: Aft Base Alignment Jig
+        baseFloorH0: -4.0,
+        baseFloorH1: 0.0,
+        centerHoleD: 44.0,   centerHoleR: 22.0,
+        cradleID: 57.40,     cradleIR: 28.70, // 0.40 mm diametral slip clearance
+        cradleOD: 69.40,     cradleOR: 34.70, // 6.0 mm wall
+        cradleLowerH: 6.0,   // Continuous stiffening ring h=0..6
+        cradleTopH: 46.0,    // 3x 84° arc towers h=6..46
+        towerHalfDeg: 42.0,  // 84° arc -> 36° (~18 mm) epoxy-relief gap!
+        bossOuterR: 37.50,   // Localized outer boss around alignment socket
+        bossHalfDeg: 13.0,
+        socketCenterR: 33.10,
+        socketRadW: 4.50,    // Radial width 4.5 mm
+        socketTanW: 8.00,    // Tangential width 8.0 mm
+        socketDepth: 6.00,   // h = 40.0..46.0 mm
+
+        armStartR: 37.50,    // r = 28.5..37.5 (9.0 mm) 100% open air epoxy relief!
+        armEndR: 95.00,
+        armWallT: 5.50,
+        armTopH: 48.00,
+        leadChamfer: 1.50,
+
+        // Part 2: Upper Locking Crown
+        crownH0: 68.00,
+        crownH1: 88.00,
+        crownOuterR: 43.00,  // Structural outer bridge ring (keeps r=28.5..37.5 open!)
+        forkStartR: 37.50,
+        forkEndR: 74.00,
+        forkWallT: 5.00,
+        legBottomH: 40.50,   // Engages 5.5 mm into h=40..46 Base Jig sockets
+        legRadW: 4.00,       // 0.25 mm/side clearance inside 4.5 mm socket
+        legTanW: 7.50        // 0.25 mm/side clearance inside 8.0 mm socket
+      };
+
+      function finTrailingEdgeH(r) {
+        return D.finRootH0 + D.teSlope * (r - D.tubeR);
+      }
+
+      // -----------------------------------------------------------------------
+      // B. PROCEDURAL TEXTURES (Kraft Tube, Balsa Wood, Birch Plywood)
+      // -----------------------------------------------------------------------
+      function makeKraftTexture() {
+        var c = document.createElement('canvas');
+        c.width = 512; c.height = 512;
+        var ctx = c.getContext('2d');
+        ctx.fillStyle = '#b48458';
+        ctx.fillRect(0, 0, 512, 512);
+        for (var i = 0; i < 3000; i++) {
+          ctx.fillStyle = Math.random() > 0.5 ? 'rgba(255,235,205,0.06)' : 'rgba(60,34,14,0.08)';
+          ctx.fillRect(Math.random() * 512, Math.random() * 512, 2 + Math.random() * 8, 1.5);
+        }
+        ctx.strokeStyle = 'rgba(56, 30, 12, 0.35)';
+        ctx.lineWidth = 2.2;
+        for (var k = -512; k <= 1024; k += 128) {
+          ctx.beginPath(); ctx.moveTo(k, 0); ctx.lineTo(k + 512, 512); ctx.stroke();
+        }
+        var tex = new THREE.CanvasTexture(c);
+        tex.wrapS = THREE.RepeatWrapping; tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(2, 3);
+        return tex;
+      }
+
+      function makeBalsaTexture() {
+        var c = document.createElement('canvas');
+        c.width = 256; c.height = 256;
+        var ctx = c.getContext('2d');
+        ctx.fillStyle = '#e7c693';
+        ctx.fillRect(0, 0, 256, 256);
+        for (var y = 0; y < 256; y += 2) {
+          ctx.fillStyle = Math.random() > 0.5 ? 'rgba(138,90,42,0.08)' : 'rgba(255,246,225,0.08)';
+          ctx.fillRect(0, y, 256, 1.6);
+        }
+        for (var i = 0; i < 240; i++) {
+          ctx.fillStyle = 'rgba(120, 74, 30, 0.16)';
+          ctx.fillRect(Math.random() * 256, Math.random() * 256, 10 + Math.random() * 24, 1.1);
+        }
+        var tex = new THREE.CanvasTexture(c);
+        tex.wrapS = THREE.RepeatWrapping; tex.wrapT = THREE.RepeatWrapping;
+        return tex;
+      }
+
+      // -----------------------------------------------------------------------
+      // C. WATERTIGHT SOLID GEOMETRY HELPERS (Proper det = +1 Rigid Transforms)
+      //    All shapes authored cleanly in CCW order so outward normals are 100%
+      //    verified for BOTH Three.js rendering AND manifold Binary STL export!
+      // -----------------------------------------------------------------------
+
+      /**
+       * Extrudes a 2D shape in the XZ plane vertically along +Y from y0 to y1.
+       * Note: rotateX(-PI/2) maps 2D (x, y2d) -> 3D (x, z_ext, -y2d).
+       * So 3D polar (r, theta) corresponds to 2D polar (r, -theta).
+       */
+      function extrudeXZ(shape, y0, y1, curveSegs) {
+        var geo = new THREE.ExtrudeGeometry(shape, {
+          depth: y1 - y0,
+          bevelEnabled: false,
+          curveSegments: curveSegs || 48
+        });
+        geo.rotateX(-Math.PI / 2);
+        geo.translate(0, y0, 0);
+        geo.computeVertexNormals();
+        return geo;
+      }
+
+      /**
+       * Creates an annular sector (arc wall) in 2D shape space centered on angle aCenterDeg
+       * with total angular span (2 * halfDeg), radii rIn..rOut.
+       */
+      function makeArcSectorShape(rIn, rOut, aCenterDeg, halfDeg, segs) {
+        var shape = new THREE.Shape();
+        var n = segs || 28;
+        // In 2D shape space, angle phi = -theta (3D XZ angle)
+        var a0 = (-(aCenterDeg + halfDeg) * Math.PI) / 180;
+        var a1 = (-(aCenterDeg - halfDeg) * Math.PI) / 180;
+        for (var i = 0; i <= n; i++) {
+          var a = a0 + (i / n) * (a1 - a0);
+          var x = rOut * Math.cos(a), y = rOut * Math.sin(a);
+          if (i === 0) shape.moveTo(x, y); else shape.lineTo(x, y);
+        }
+        for (var j = n; j >= 0; j--) {
+          var b = a0 + (j / n) * (a1 - a0);
+          shape.lineTo(rIn * Math.cos(b), rIn * Math.sin(b));
+        }
+        shape.closePath();
+        return shape;
+      }
+
+      /**
+       * Builds a single watertight Part 1: Aft Base Alignment Jig group (Y = h - 65).
+       * Contains zero floating parts and zero overhangs (>45°).
+       */
+      function buildBaseJigGroup(slotW, material, addEdges) {
+        var group = new THREE.Group();
+        var hs = slotW / 2.0;
+        var edgeMat = addEdges ? new THREE.LineBasicMaterial({ color: 0x082f49, transparent: true, opacity: 0.45 }) : null;
+
+        function addSolid(geo) {
+          var mesh = new THREE.Mesh(geo, material);
+          mesh.userData.partId = 'baseJig';
+          group.add(mesh);
+          if (edgeMat) {
+            group.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo, 30), edgeMat));
+          }
+          return mesh;
+        }
+
+        // 1. Tri-Lobe Y-Shaped Solid Base Floor (h = -4.0 to 0.0, with Ø44.0 mm center clearance bore)
+        var rHub = 39.0;
+        var halfBaseHub = Math.max(13.5, hs + D.armWallT + 4.2);
+        var halfBaseTip = Math.max(9.2, hs + D.armWallT + 1.2);
+        var alphaRad = Math.asin(Math.min(0.95, halfBaseHub / rHub));
+        var baseShape = new THREE.Shape();
+
+        for (var k = 0; k < 3; k++) {
+          // Sweep CCW in 2D shape space: 0°, 120°, 240°
+          var aDeg = k * 120;
+          var a = (aDeg * Math.PI) / 180;
+          var ca = Math.cos(a), sa = Math.sin(a);
+          function localTo2D(lx, ly) {
+            return [lx * ca - ly * sa, lx * sa + ly * ca];
+          }
+
+          var pStart = [rHub * Math.cos(a - alphaRad), rHub * Math.sin(a - alphaRad)];
+          if (k === 0) baseShape.moveTo(pStart[0], pStart[1]);
+          else baseShape.lineTo(pStart[0], pStart[1]);
+
+          // Rounded outer tip at r = 95.0 mm (2.5 mm corner chamfers)
+          var p1 = localTo2D(D.armEndR - 2.2, -halfBaseTip);
+          var p2 = localTo2D(D.armEndR, -(halfBaseTip - 2.2));
+          var p3 = localTo2D(D.armEndR, +(halfBaseTip - 2.2));
+          var p4 = localTo2D(D.armEndR - 2.2, +halfBaseTip);
+          baseShape.lineTo(p1[0], p1[1]);
+          baseShape.lineTo(p2[0], p2[1]);
+          baseShape.lineTo(p3[0], p3[1]);
+          baseShape.lineTo(p4[0], p4[1]);
+
+          // Hub arc to next lobe
+          var aArcStart = a + alphaRad;
+          var aArcEnd = ((k + 1) * 120 * Math.PI) / 180 - alphaRad;
+          var arcSegs = 20;
+          for (var s = 0; s <= arcSegs; s++) {
+            var ang = aArcStart + (s / arcSegs) * (aArcEnd - aArcStart);
+            baseShape.lineTo(rHub * Math.cos(ang), rHub * Math.sin(ang));
+          }
+        }
+        baseShape.closePath();
+
+        // Center Ø44.0 mm clearance hole (clears Ø31.4 MMT & Ø37 motor retainer!)
+        var centerHole = new THREE.Path();
+        centerHole.absarc(0, 0, D.centerHoleR, 0, Math.PI * 2, true);
+        baseShape.holes.push(centerHole);
+
+        addSolid(extrudeXZ(baseShape, hY(D.baseFloorH0), hY(D.baseFloorH1), 64));
+
+        // 2. Continuous Lower Stiffening Ring (h = 0.0 to 6.0, Ø57.40 ID / Ø69.40 OD)
+        var lowerRing = new THREE.Shape();
+        lowerRing.absarc(0, 0, D.cradleOR, 0, Math.PI * 2, false);
+        var lowerHole = new THREE.Path();
+        lowerHole.absarc(0, 0, D.cradleIR, 0, Math.PI * 2, true);
+        lowerRing.holes.push(lowerHole);
+        addSolid(extrudeXZ(lowerRing, hY(-0.05), hY(D.cradleLowerH), 72));
+
+        // 3. 3× Rigid 84° Arc Towers (centered at 60°, 180°, 300°, h = 6.0 to 46.0) + Recessed Alignment Sockets
+        D.towerAnglesDeg.forEach(function (tDeg) {
+          // 3a. Lower Arc Tower (h = 6.0 to 34.0)
+          addSolid(extrudeXZ(makeArcSectorShape(D.cradleIR, D.cradleOR, tDeg, D.towerHalfDeg, 26), hY(D.cradleLowerH - 0.05), hY(34.0)));
+
+          // 3b. Self-Supporting 45° Boss Underside Flare (h = 31.2 to 34.0) + Solid Boss Zone (h = 34.0 to 40.0)
+          var steps = 5;
+          for (var bs = 0; bs < steps; bs++) {
+            var h0 = 31.2 + (bs / steps) * 2.8;
+            var h1 = 31.2 + ((bs + 1) / steps) * 2.8;
+            var rStep = D.cradleOR + ((bs + 1) / steps) * (D.bossOuterR - D.cradleOR);
+            addSolid(extrudeXZ(makeArcSectorShape(D.cradleOR - 0.2, rStep, tDeg, D.bossHalfDeg, 12), hY(h0), hY(h1 + 0.04)));
+          }
+
+          // Helper for upper tower + outer socket boss shape (in canonical +X orientation, then rotated to tDeg)
+          function makeUpperTowerWithSocketShape(includeHole) {
+            var sh = new THREE.Shape();
+            var halfA = (D.towerHalfDeg * Math.PI) / 180;
+            var halfB = (D.bossHalfDeg * Math.PI) / 180;
+            var nSide = 10, nMid = 10;
+
+            // Outer contour: -42°..-13° at r=34.7, step out to r=37.5 across -13°..+13°, step back to r=34.7 across +13°..+42°
+            for (var i = 0; i <= nSide; i++) {
+              var a = -halfA + (i / nSide) * (halfA - halfB);
+              var x = D.cradleOR * Math.cos(a), y = D.cradleOR * Math.sin(a);
+              if (i === 0) sh.moveTo(x, y); else sh.lineTo(x, y);
+            }
+            for (var j = 0; j <= nMid; j++) {
+              var b = -halfB + (j / nMid) * (2 * halfB);
+              sh.lineTo(D.bossOuterR * Math.cos(b), D.bossOuterR * Math.sin(b));
+            }
+            for (var k = 0; k <= nSide; k++) {
+              var c = halfB + (k / nSide) * (halfA - halfB);
+              sh.lineTo(D.cradleOR * Math.cos(c), D.cradleOR * Math.sin(c));
+            }
+            // Inner arc back from +42° to -42° at r = 28.70
+            for (var m = 24; m >= 0; m--) {
+              var d = -halfA + (m / 24) * (2 * halfA);
+              sh.lineTo(D.cradleIR * Math.cos(d), D.cradleIR * Math.sin(d));
+            }
+            sh.closePath();
+
+            if (includeHole) {
+              // Exact 8.0 mm tangential x 4.5 mm radial rectangular socket centered at r = 33.10 mm
+              var rMin = D.socketCenterR - D.socketRadW / 2;
+              var rMax = D.socketCenterR + D.socketRadW / 2;
+              var tHalf = D.socketTanW / 2;
+              var hole = new THREE.Path();
+              hole.moveTo(rMin, -tHalf);
+              hole.lineTo(rMin, +tHalf);
+              hole.lineTo(rMax, +tHalf);
+              hole.lineTo(rMax, -tHalf);
+              hole.closePath();
+              sh.holes.push(hole);
+            }
+            return sh;
+          }
+
+          var solidFloorGeo = extrudeXZ(makeUpperTowerWithSocketShape(false), hY(33.95), hY(D.cradleTopH - D.socketDepth + 0.05));
+          solidFloorGeo.rotateY((-tDeg * Math.PI) / 180);
+          addSolid(solidFloorGeo);
+
+          var socketRimGeo = extrudeXZ(makeUpperTowerWithSocketShape(true), hY(D.cradleTopH - D.socketDepth), hY(D.cradleTopH));
+          socketRimGeo.rotateY((-tDeg * Math.PI) / 180);
+          addSolid(socketRimGeo);
+        });
+
+        // 4. 3× Precision Fin Alignment Arms (at 0°, 120°, 240°, r = 37.5 to 95.0 mm)
+        var teR0 = finTrailingEdgeH(D.armStartR); // 11.5429 mm
+        var teR1 = finTrailingEdgeH(D.armEndR);   // 21.4000 mm
+
+        D.finAnglesDeg.forEach(function (fDeg) {
+          var rad = (-fDeg * Math.PI) / 180;
+          var armLen = D.armEndR - D.armStartR; // 57.5 mm
+
+          // 4a. Twin Vertical Guide Walls with 1.5 mm x 45 deg Top Inner Lead-In Chamfers
+          // Authored in (Z, Y) cross-section, extruded along +X from armStartR to armEndR!
+          [-1, +1].forEach(function (side) {
+            var wShape = new THREE.Shape();
+            var zIn = hs;
+            var zOut = hs + D.armWallT;
+            if (side > 0) {
+              // +Z wall (CCW in (z, y) -> rotateY(+PI/2) maps (x2d, y2d, z_ext) to (z_ext, y2d, -x2d))
+              // Let's use explicit (x2d = -z, y2d = y) so rotateY(+PI/2) maps x2d->-z => z = -x2d!
+              wShape.moveTo(-zOut, hY(D.baseFloorH0));
+              wShape.lineTo(-zIn, hY(D.baseFloorH0));
+              wShape.lineTo(-zIn, hY(D.armTopH - D.leadChamfer));
+              wShape.lineTo(-(zIn + D.leadChamfer), hY(D.armTopH));
+              wShape.lineTo(-zOut, hY(D.armTopH));
+              wShape.closePath();
+            } else {
+              // -Z wall
+              wShape.moveTo(zIn, hY(D.baseFloorH0));
+              wShape.lineTo(zOut, hY(D.baseFloorH0));
+              wShape.lineTo(zOut, hY(D.armTopH));
+              wShape.lineTo(zIn + D.leadChamfer, hY(D.armTopH));
+              wShape.lineTo(zIn, hY(D.armTopH - D.leadChamfer));
+              wShape.closePath();
+            }
+            var wGeo = new THREE.ExtrudeGeometry(wShape, { depth: armLen, bevelEnabled: false });
+            wGeo.rotateY(Math.PI / 2); // Maps extrude +Z -> +X (length = armLen), x2d -> -Z
+            wGeo.translate(D.armStartR, 0, 0);
+            wGeo.rotateY(rad);
+            wGeo.computeVertexNormals();
+            addSolid(wGeo);
+
+            // 4b. Gusseted Side Stiffening Rib on Outer Flank
+            var gShape = new THREE.Shape();
+            gShape.moveTo(D.armStartR, hY(-0.1));
+            gShape.lineTo(84.0, hY(-0.1));
+            gShape.lineTo(84.0, hY(4.5));
+            gShape.lineTo(44.0, hY(26.0));
+            gShape.lineTo(D.armStartR, hY(26.0));
+            gShape.closePath();
+
+            var gGeo = new THREE.ExtrudeGeometry(gShape, { depth: 3.6, bevelEnabled: false });
+            var zOff = side > 0 ? (zOut - 0.15) : -(zOut + 3.45);
+            gGeo.translate(0, 0, zOff);
+            gGeo.rotateY(rad);
+            gGeo.computeVertexNormals();
+            addSolid(gGeo);
+          });
+
+          // 4c. Custom-Contoured 9.73° Trailing-Edge Support Ramp inside the fin channel
+          var rShape = new THREE.Shape();
+          rShape.moveTo(D.armStartR, hY(D.baseFloorH0));
+          rShape.lineTo(D.armEndR, hY(D.baseFloorH0));
+          rShape.lineTo(D.armEndR, hY(teR1));
+          rShape.lineTo(D.armStartR, hY(teR0));
+          rShape.closePath();
+
+          var rGeo = new THREE.ExtrudeGeometry(rShape, { depth: slotW + 0.3, bevelEnabled: false });
+          rGeo.translate(0, 0, -(slotW + 0.3) / 2);
+          rGeo.rotateY(rad);
+          rGeo.computeVertexNormals();
+          addSolid(rGeo);
+        });
+
+        return group;
+      }
+
+      /**
+       * Builds Part 2: Upper Locking Crown (h = 68.0 to 88.0 + 3× Downward Indexing Legs h = 40.5 to 68.0).
+       * Features exact 9 mm x 18 mm epoxy-relief cutouts at 0°, 120°, 240° and 100% support-free
+       * upside-down printing geometry!
+       */
+      function buildUpperCrownGroup(slotW, material, addEdges) {
+        var group = new THREE.Group();
+        var hs = slotW / 2.0;
+        var edgeMat = addEdges ? new THREE.LineBasicMaterial({ color: 0x451a03, transparent: true, opacity: 0.45 }) : null;
+
+        function addSolid(geo) {
+          var mesh = new THREE.Mesh(geo, material);
+          mesh.userData.partId = 'upperCrown';
+          group.add(mesh);
+          if (edgeMat) {
+            group.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo, 30), edgeMat));
+          }
+          return mesh;
+        }
+
+        // 1. 3× Center Cradle Arcs (at 60°, 180°, 300°, r = 28.70 to 43.00, 84° span, h = 68..88)
+        //    + 3× Outer Bridge Connectors spanning ±18° at r = 37.50..43.00 (keeping r = 28.5..37.5 100% open!)
+        D.towerAnglesDeg.forEach(function (tDeg) {
+          addSolid(extrudeXZ(makeArcSectorShape(D.cradleIR, D.crownOuterR, tDeg, D.towerHalfDeg, 26), hY(D.crownH0), hY(D.crownH1)));
+
+          // Downward Indexing Leg (centered at r = 33.10, 4.0 radial x 7.5 tangential, h = 40.5..68.0)
+          var rMin = D.socketCenterR - D.legRadW / 2;
+          var rMax = D.socketCenterR + D.legRadW / 2;
+          var tHalf = D.legTanW / 2;
+
+          // Main leg shaft (h = 41.3 to 68.1)
+          var legShape = new THREE.Shape();
+          legShape.moveTo(rMin, -tHalf);
+          legShape.lineTo(rMax, -tHalf);
+          legShape.lineTo(rMax, +tHalf);
+          legShape.lineTo(rMin, +tHalf);
+          legShape.closePath();
+          var legGeo = extrudeXZ(legShape, hY(D.legBottomH + 0.8), hY(D.crownH0 + 0.1));
+          legGeo.rotateY((-tDeg * Math.PI) / 180);
+          addSolid(legGeo);
+
+          // 0.8 mm x 45° bottom tip lead-in chamfer (h = 40.5..41.3) for effortless socket engagement
+          var tipShape = new THREE.Shape();
+          tipShape.moveTo(rMin + 0.65, -(tHalf - 0.65));
+          tipShape.lineTo(rMax - 0.65, -(tHalf - 0.65));
+          tipShape.lineTo(rMax - 0.65, +(tHalf - 0.65));
+          tipShape.lineTo(rMin + 0.65, +(tHalf - 0.65));
+          tipShape.closePath();
+          var tipGeo = extrudeXZ(tipShape, hY(D.legBottomH), hY(D.legBottomH + 0.85));
+          tipGeo.rotateY((-tDeg * Math.PI) / 180);
+          addSolid(tipGeo);
+
+          // Stiffening top root gusset collar where leg meets Crown underside (h = 62.5..68.1)
+          var gusShape = new THREE.Shape();
+          gusShape.moveTo(rMin - 1.2, -(tHalf + 1.4));
+          gusShape.lineTo(rMax + 1.2, -(tHalf + 1.4));
+          gusShape.lineTo(rMax + 1.2, +(tHalf + 1.4));
+          gusShape.lineTo(rMin - 1.2, +(tHalf + 1.4));
+          gusShape.closePath();
+          var gusGeo = extrudeXZ(gusShape, hY(63.0), hY(D.crownH0 + 0.1));
+          gusGeo.rotateY((-tDeg * Math.PI) / 180);
+          addSolid(gusGeo);
+        });
+
+        // 2. 3× Outer Bridge Arcs & Open-Ended Radial Fin Alignment Forks (at 0°, 120°, 240°)
+        var slotHalfAngleDeg = (Math.asin(hs / D.forkStartR) * 180) / Math.PI;
+        var bridgeStartDeg = slotHalfAngleDeg;
+        var bridgeEndDeg = 18.8; // Slight overlap into the 84° cradle arcs (±42° from 60° = 18°)
+
+        D.finAnglesDeg.forEach(function (fDeg) {
+          var rad = (-fDeg * Math.PI) / 180;
+          var forkLen = D.forkEndR - D.forkStartR; // 36.5 mm
+
+          // Outer bridges on +side and -side of the fin slot (r = 37.5 to 43.0)
+          [-1, +1].forEach(function (side) {
+            var midDeg = fDeg + side * ((bridgeStartDeg + bridgeEndDeg) * 0.5);
+            var hDeg = (bridgeEndDeg - bridgeStartDeg) * 0.5;
+            addSolid(extrudeXZ(makeArcSectorShape(D.forkStartR, D.crownOuterR, midDeg, hDeg, 10), hY(D.crownH0), hY(D.crownH1)));
+
+            // Twin 5.0 mm Fork Walls with 1.5 mm x 45° Bottom Inner Lead-In Chamfers
+            var fShape = new THREE.Shape();
+            var zIn = hs;
+            var zOut = hs + D.forkWallT;
+            if (side > 0) {
+              fShape.moveTo(-zOut, hY(D.crownH0));
+              fShape.lineTo(-(zIn + D.leadChamfer), hY(D.crownH0));
+              fShape.lineTo(-zIn, hY(D.crownH0 + D.leadChamfer));
+              fShape.lineTo(-zIn, hY(D.crownH1));
+              fShape.lineTo(-zOut, hY(D.crownH1));
+              fShape.closePath();
+            } else {
+              fShape.moveTo(zIn + D.leadChamfer, hY(D.crownH0));
+              fShape.lineTo(zOut, hY(D.crownH0));
+              fShape.lineTo(zOut, hY(D.crownH1));
+              fShape.lineTo(zIn, hY(D.crownH1));
+              fShape.lineTo(zIn, hY(D.crownH0 + D.leadChamfer));
+              fShape.closePath();
+            }
+            var fGeo = new THREE.ExtrudeGeometry(fShape, { depth: forkLen, bevelEnabled: false });
+            fGeo.rotateY(Math.PI / 2);
+            fGeo.translate(D.forkStartR, 0, 0);
+            fGeo.rotateY(rad);
+            fGeo.computeVertexNormals();
+            addSolid(fGeo);
+          });
+        });
+
+        return group;
+      }
+
+      /**
+       * Builds the Reference Ø57.0/54.0 mm Spiral Kraft Body Tube (h = 0..220)
+       * with 3 real cut 4.2 mm × 125.0 mm TTW vertical fin slots (h = 10..135)!
+       */
+      function buildReferenceBodyTubeGroup(kraftTex) {
+        var g = new THREE.Group();
+        var mat = new THREE.MeshStandardMaterial({
+          map: kraftTex,
+          color: 0xffffff,
+          roughness: 0.78,
+          metalness: 0.02,
+          side: THREE.DoubleSide,
+          transparent: true,
+          opacity: 0.42,
+          depthWrite: false
+        });
+
+        function addTubePart(geo) {
+          var m = new THREE.Mesh(geo, mat);
+          m.userData.partId = 'bodyTube';
+          g.add(m);
+          return m;
+        }
+
+        // Full ring helper
+        var fullRing = new THREE.Shape();
+        fullRing.absarc(0, 0, D.tubeR, 0, Math.PI * 2, false);
+        var innerHole = new THREE.Path();
+        innerHole.absarc(0, 0, D.tubeIR, 0, Math.PI * 2, true);
+        fullRing.holes.push(innerHole);
+
+        // Lower intact band (h = 0..10) & Upper intact band (h = 135..220)
+        addTubePart(extrudeXZ(fullRing, hY(0.0), hY(D.finRootH0), 72));
+        addTubePart(extrudeXZ(fullRing, hY(D.finRootH1), hY(D.tubeLen), 72));
+
+        // Middle slotted section (h = 10..135): 3 arcs leaving 4.2 mm wide TTW slots at 0°, 120°, 240°
+        var slotHalfDeg = (Math.asin(2.1 / D.tubeR) * 180) / Math.PI; // ~4.22°
+        var segHalfDeg = 60.0 - slotHalfDeg;
+        D.towerAnglesDeg.forEach(function (tDeg) {
+          addTubePart(extrudeXZ(makeArcSectorShape(D.tubeIR, D.tubeR, tDeg, segHalfDeg, 28), hY(D.finRootH0), hY(D.finRootH1)));
+        });
+
+        // Subtle crisp wire outline at top/bottom rims
+        var rimGeo = new THREE.RingGeometry(D.tubeIR, D.tubeR, 64);
+        rimGeo.rotateX(-Math.PI / 2);
+        var rimMat = new THREE.MeshBasicMaterial({ color: 0xfde68a, transparent: true, opacity: 0.45, side: THREE.DoubleSide });
+        var rimTop = new THREE.Mesh(rimGeo, rimMat); rimTop.position.y = hY(D.tubeLen);
+        var rimBot = new THREE.Mesh(rimGeo.clone(), rimMat); rimBot.position.y = hY(0.0);
+        g.add(rimTop, rimBot);
+
+        g.userData.bodyMat = mat;
+        return g;
+      }
+
+      /**
+       * Builds Internal Motor Mount Reference (Ø31.4 Phenolic MMT + CR-1 @ Y10-14 + CR-2 @ Y135-139).
+       */
+      function buildMMTReferenceGroup() {
+        var g = new THREE.Group();
+
+        // Phenolic MMT (h = 0..220)
+        var mmtShape = new THREE.Shape();
+        mmtShape.absarc(0, 0, D.mmtR, 0, Math.PI * 2, false);
+        var mmtHole = new THREE.Path();
+        mmtHole.absarc(0, 0, D.mmtIR, 0, Math.PI * 2, true);
+        mmtShape.holes.push(mmtHole);
+        var mmtMesh = new THREE.Mesh(
+          extrudeXZ(mmtShape, hY(0.0), hY(D.tubeLen), 56),
+          new THREE.MeshStandardMaterial({ color: 0x7c4a22, roughness: 0.72, metalness: 0.05, side: THREE.DoubleSide })
+        );
+        mmtMesh.userData.partId = 'mmtRef';
+        g.add(mmtMesh);
+
+        // 2x Birch Plywood Centering Rings (CR-1: h=10..14, CR-2: h=135..139)
+        var crShape = new THREE.Shape();
+        crShape.absarc(0, 0, D.crR, 0, Math.PI * 2, false);
+        var crHole = new THREE.Path();
+        crHole.absarc(0, 0, D.crIR, 0, Math.PI * 2, true);
+        crShape.holes.push(crHole);
+        var crMat = new THREE.MeshStandardMaterial({ color: 0xdcb988, roughness: 0.75, metalness: 0.02, side: THREE.DoubleSide });
+
+        [D.cr1H0, D.cr2H0].forEach(function (h0) {
+          var cm = new THREE.Mesh(extrudeXZ(crShape, hY(h0), hY(h0 + D.crThick), 64), crMat);
+          cm.userData.partId = 'mmtRef';
+          g.add(cm);
+        });
+
+        // Subtle Red Aft Motor Retainer Reference Ring (Ø37 mm OD, h = -3..7, fits cleanly inside Ø44.0 bore!)
+        var retShape = new THREE.Shape();
+        retShape.absarc(0, 0, 18.5, 0, Math.PI * 2, false);
+        var retHole = new THREE.Path();
+        retHole.absarc(0, 0, 12.0, 0, Math.PI * 2, true);
+        retShape.holes.push(retHole);
+        var retMesh = new THREE.Mesh(
+          extrudeXZ(retShape, hY(-3.0), hY(6.0), 48),
+          new THREE.MeshStandardMaterial({ color: 0xdc2626, metalness: 0.75, roughness: 0.28, side: THREE.DoubleSide })
+        );
+        retMesh.userData.partId = 'mmtRef';
+        g.add(retMesh);
+
+        return g;
+      }
+
+      /**
+       * Builds 3× Reference Through-The-Wall (TTW) Balsa Fins at 0°, 120°, 240°
+       * with exact polygon & TTW tabs seating onto the Ø31.4 mm MMT.
+       */
+      function buildTTWFinsGroup(finT, balsaTex) {
+        var container = new THREE.Group();
+        var finMat = new THREE.MeshStandardMaterial({
+          map: balsaTex,
+          color: 0xffffff,
+          roughness: 0.74,
+          metalness: 0.02,
+          side: THREE.DoubleSide
+        });
+        var edgeMat = new THREE.LineBasicMaterial({ color: 0x78350f, transparent: true, opacity: 0.42 });
+
+        // Exact TTW Fin Polygon in (r, y)
+        var shape = new THREE.Shape();
+        shape.moveTo(D.mmtR, hY(D.finTabH0));                 // (15.7, 14.0) TTW Tab Aft-Inner
+        shape.lineTo(D.tubeR, hY(D.finTabH0));                // (28.5, 14.0)
+        shape.lineTo(D.tubeR, hY(D.finRootH0));               // (28.5, 10.0) Root Trailing Edge
+        shape.lineTo(D.tubeR + D.finSemiSpan, hY(D.finTipH0));// (98.5, 22.0) Tip Trailing Edge (9.73° slope)
+        shape.lineTo(D.tubeR + D.finSemiSpan, hY(D.finTipH1));// (98.5, 70.0) Tip Leading Edge
+        shape.lineTo(D.tubeR, hY(D.finRootH1));               // (28.5, 135.0) Root Leading Edge
+        shape.lineTo(D.mmtR, hY(D.finTabH1));                 // (15.7, 135.0) TTW Tab Fore-Inner
+        shape.closePath();
+
+        var finGeo = new THREE.ExtrudeGeometry(shape, { depth: finT, bevelEnabled: false });
+        finGeo.translate(0, 0, -finT / 2);
+        finGeo.computeVertexNormals();
+
+        var finPivots = [];
+        D.finAnglesDeg.forEach(function (deg) {
+          var rad = (deg * Math.PI) / 180;
+          var pivot = new THREE.Group();
+          pivot.rotation.y = -rad;
+          pivot.userData.dirX = Math.cos(rad);
+          pivot.userData.dirZ = Math.sin(rad);
+
+          var mesh = new THREE.Mesh(finGeo.clone(), finMat);
+          mesh.userData.partId = 'balsaFins';
+          pivot.add(mesh);
+          pivot.add(new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry, 30), edgeMat));
+
+          container.add(pivot);
+          finPivots.push(pivot);
+        });
+        finGeo.dispose();
+
+        container.userData.finPivots = finPivots;
+        return container;
+      }
+
+      /**
+       * Step 4 Visual: Glowing Emerald-Green Epoxy Fillet Seams & 9 mm Relief Clearance Zones
+       * showing unobstructed finger/applicator access to all 6 fin-to-tube joints!
+       */
+      function buildEpoxyFilletZonesGroup(finT) {
+        var g = new THREE.Group();
+        var seamMat = new THREE.MeshBasicMaterial({
+          color: 0x10b981,
+          transparent: true,
+          opacity: 0.78,
+          side: THREE.DoubleSide
+        });
+        var zoneMat = new THREE.MeshBasicMaterial({
+          color: 0x34d399,
+          transparent: true,
+          opacity: 0.22,
+          side: THREE.DoubleSide,
+          depthWrite: false
+        });
+
+        D.finAnglesDeg.forEach(function (deg) {
+          var rad = (-deg * Math.PI) / 180;
+          // 2 glowing fillet beads along both sides of each fin root (h = 10..135)
+          [-1, +1].forEach(function (s) {
+            var bead = new THREE.Mesh(new THREE.CylinderGeometry(2.3, 2.3, 124.0, 14), seamMat);
+            bead.position.set(D.tubeR + 1.6, hY(72.5), s * (finT / 2 + 1.8));
+            bead.position.applyAxisAngle(new THREE.Vector3(0, 1, 0), rad);
+            g.add(bead);
+          });
+
+          // Translucent glowing emerald clearance wedge filling the open r = 28.5..37.5 epoxy-relief zone
+          var reliefGeo = extrudeXZ(makeArcSectorShape(D.tubeR + 0.3, D.armStartR - 0.3, deg, 16.5, 12), hY(8.0), hY(88.0));
+          g.add(new THREE.Mesh(reliefGeo, zoneMat));
+        });
+
+        g.visible = false;
+        return g;
+      }
+
+      /**
+       * 120.00° Protractor Alignment Ring + 220 × 220 mm Print-Bed Outline Frame on floor.
+       */
+      function buildReferenceGuides() {
+        // 120° Angle Guide Ring on Floor
+        var angleGroup = new THREE.Group();
+        var yFloor = hY(-4.2);
+        var ringPts = [];
+        for (var i = 0; i <= 96; i++) {
+          var a = (i / 96) * Math.PI * 2;
+          ringPts.push(new THREE.Vector3(110 * Math.cos(a), yFloor, 110 * Math.sin(a)));
+        }
+        angleGroup.add(new THREE.Line(
+          new THREE.BufferGeometry().setFromPoints(ringPts),
+          new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.45 })
+        ));
+        // 3 radial 0° / 120° / 240° datum spokes
+        var spokeVerts = [];
+        D.finAnglesDeg.forEach(function (deg) {
+          var r = (deg * Math.PI) / 180;
+          spokeVerts.push(96 * Math.cos(r), yFloor, 96 * Math.sin(r), 120 * Math.cos(r), yFloor, 120 * Math.sin(r));
+        });
+        var sGeo = new THREE.BufferGeometry();
+        sGeo.setAttribute('position', new THREE.Float32BufferAttribute(spokeVerts, 3));
+        angleGroup.add(new THREE.LineSegments(sGeo, new THREE.LineBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.78 })));
+
+        // 220 x 220 mm Virtual Printer Build Plate Frame (shown in Print-Bed Preview)
+        var bedGroup = new THREE.Group();
+        var bY = hY(-4.0);
+        var halfBed = 110.0;
+        var bedRect = [
+          new THREE.Vector3(-halfBed, bY, -halfBed),
+          new THREE.Vector3(halfBed, bY, -halfBed),
+          new THREE.Vector3(halfBed, bY, halfBed),
+          new THREE.Vector3(-halfBed, bY, halfBed),
+          new THREE.Vector3(-halfBed, bY, -halfBed)
+        ];
+        bedGroup.add(new THREE.Line(
+          new THREE.BufferGeometry().setFromPoints(bedRect),
+          new THREE.LineBasicMaterial({ color: 0x10b981, transparent: true, opacity: 0.9 })
+        ));
+        var plateSurface = new THREE.Mesh(
+          new THREE.PlaneGeometry(220, 220),
+          new THREE.MeshBasicMaterial({ color: 0x10b981, transparent: true, opacity: 0.07, side: THREE.DoubleSide })
+        );
+        plateSurface.rotation.x = -Math.PI / 2;
+        plateSurface.position.y = bY - 0.1;
+        bedGroup.add(plateSurface);
+        bedGroup.visible = false;
+
+        return { angleGroup: angleGroup, bedGroup: bedGroup };
+      }
+
+      // -----------------------------------------------------------------------
+      // D. INLINE SELF-CONTAINED CAMERA CONTROLLER (Mouse + Touch, Zero CDN)
+      // -----------------------------------------------------------------------
+      var camCtrl = {
+        target: new THREE.Vector3(0, 6, 0),
+        goalTarget: new THREE.Vector3(0, 6, 0),
+        radius: 345,
+        goalRadius: 345,
+        theta: 0.62,
+        goalTheta: 0.62,
+        phi: 1.08,
+        goalPhi: 1.08,
+        minRadius: 48,
+        maxRadius: 1100,
+        damping: 0.14
+      };
+
+      function setCameraGoal(posVec, targetVec, instant) {
+        var off = new THREE.Vector3().subVectors(posVec, targetVec);
+        var r = Math.max(camCtrl.minRadius, Math.min(camCtrl.maxRadius, off.length()));
+        var th = Math.atan2(off.x, off.z);
+        var ph = Math.acos(Math.max(-0.996, Math.min(0.996, off.y / r)));
+        camCtrl.goalTarget.copy(targetVec);
+        camCtrl.goalRadius = r;
+        camCtrl.goalTheta = th;
+        camCtrl.goalPhi = ph;
+        if (instant) {
+          camCtrl.target.copy(targetVec);
+          camCtrl.radius = r;
+          camCtrl.theta = th;
+          camCtrl.phi = ph;
+        }
+      }
+
+      function tickCamera(cam) {
+        var dTh = camCtrl.goalTheta - camCtrl.theta;
+        while (dTh > Math.PI) dTh -= Math.PI * 2;
+        while (dTh < -Math.PI) dTh += Math.PI * 2;
+        camCtrl.theta += dTh * camCtrl.damping;
+        camCtrl.phi += (camCtrl.goalPhi - camCtrl.phi) * camCtrl.damping;
+        camCtrl.radius += (camCtrl.goalRadius - camCtrl.radius) * camCtrl.damping;
+        camCtrl.target.lerp(camCtrl.goalTarget, camCtrl.damping);
+
+        var sp = Math.sin(camCtrl.phi);
+        cam.position.set(
+          camCtrl.target.x + camCtrl.radius * sp * Math.sin(camCtrl.theta),
+          camCtrl.target.y + camCtrl.radius * Math.cos(camCtrl.phi),
+          camCtrl.target.z + camCtrl.radius * sp * Math.cos(camCtrl.theta)
+        );
+        cam.lookAt(camCtrl.target);
+      }
+
+      function attachInlineControls(domEl, cam, onTap) {
+        var pointers = new Map();
+        var mode = 'none';
+        var lastX = 0, lastY = 0, downX = 0, downY = 0, downT = 0;
+        var lastPinch = 0, lastMidX = 0, lastMidY = 0;
+
+        domEl.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+
+        function panPx(dx, dy) {
+          var h = Math.max(1, domEl.clientHeight || window.innerHeight);
+          var wPerPx = (2 * camCtrl.goalRadius * Math.tan((cam.fov * Math.PI) / 360)) / h;
+          var right = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 0);
+          var up = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 1);
+          camCtrl.goalTarget.addScaledVector(right, -dx * wPerPx);
+          camCtrl.goalTarget.addScaledVector(up, dy * wPerPx);
+        }
+
+        domEl.addEventListener('pointerdown', function (e) {
+          domEl.setPointerCapture(e.pointerId);
+          pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+          if (pointers.size === 1) {
+            downX = lastX = e.clientX;
+            downY = lastY = e.clientY;
+            downT = performance.now();
+            mode = (e.button === 2 || e.shiftKey) ? 'pan' : 'orbit';
+          } else if (pointers.size === 2) {
+            mode = 'pinch';
+            var pts = Array.from(pointers.values());
+            lastPinch = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+            lastMidX = (pts[0].x + pts[1].x) * 0.5;
+            lastMidY = (pts[0].y + pts[1].y) * 0.5;
+          }
+        });
+
+        domEl.addEventListener('pointermove', function (e) {
+          if (!pointers.has(e.pointerId)) return;
+          pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+          if (pointers.size === 1) {
+            var dx = e.clientX - lastX, dy = e.clientY - lastY;
+            lastX = e.clientX; lastY = e.clientY;
+            if (mode === 'orbit') {
+              camCtrl.goalTheta -= dx * 0.0072;
+              camCtrl.goalPhi = Math.max(0.05, Math.min(Math.PI - 0.06, camCtrl.goalPhi - dy * 0.0072));
+            } else if (mode === 'pan') {
+              panPx(dx, dy);
+            }
+          } else if (pointers.size === 2 && mode === 'pinch') {
+            var pts = Array.from(pointers.values());
+            var dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+            var mx = (pts[0].x + pts[1].x) * 0.5, my = (pts[0].y + pts[1].y) * 0.5;
+            if (lastPinch > 5 && dist > 5) {
+              camCtrl.goalRadius = Math.max(camCtrl.minRadius, Math.min(camCtrl.maxRadius, camCtrl.goalRadius * (lastPinch / dist)));
+            }
+            panPx(mx - lastMidX, my - lastMidY);
+            lastPinch = dist; lastMidX = mx; lastMidY = my;
+          }
+        });
+
+        function onUp(e) {
+          var wasOne = pointers.size === 1;
+          pointers.delete(e.pointerId);
+          if (wasOne && mode === 'orbit' && Math.hypot(e.clientX - downX, e.clientY - downY) < 6 && performance.now() - downT < 450) {
+            onTap(e.clientX, e.clientY);
+          }
+          if (pointers.size === 0) mode = 'none';
+          else if (pointers.size === 1) {
+            var r = Array.from(pointers.values())[0];
+            lastX = r.x; lastY = r.y; mode = 'orbit';
+          }
+        }
+        domEl.addEventListener('pointerup', onUp);
+        domEl.addEventListener('pointercancel', onUp);
+
+        domEl.addEventListener('wheel', function (e) {
+          e.preventDefault();
+          camCtrl.goalRadius = Math.max(camCtrl.minRadius, Math.min(camCtrl.maxRadius, camCtrl.goalRadius * Math.pow(1.0014, e.deltaY)));
+        }, { passive: false });
+      }
+
+      // -----------------------------------------------------------------------
+      // E. SCENE, 5-LIGHT STUDIO ILLUMINATION & STATE INITIALIZATION
+      // -----------------------------------------------------------------------
+      var viewport = document.getElementById('viewport');
+      var initW = viewport.clientWidth || window.innerWidth || 900;
+      var initH = viewport.clientHeight || window.innerHeight || 650;
+
+      var renderer;
+      try {
+        renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+      } catch (err) {
+        showFatalError('WebGL context could not be initialized. Enable hardware acceleration and reload.');
+        return;
+      }
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(initW, initH, false);
+      renderer.setClearColor(0x000000, 0);
+      viewport.innerHTML = '';
+      viewport.appendChild(renderer.domElement);
+
+      var scene = new THREE.Scene();
+      var camera = new THREE.PerspectiveCamera(36, initW / initH, 0.5, 4000);
+      setCameraGoal(new THREE.Vector3(185, 145, 255), new THREE.Vector3(0, 8, 0), true);
+      tickCamera(camera);
+
+      // Bright 5-Light Engineering Studio Setup (Hemisphere + Key + Fill + Rim + Bottom Bounce)
+      scene.add(new THREE.HemisphereLight(0xe0f2fe, 0x1e293b, 0.78));
+      var keyL = new THREE.DirectionalLight(0xffffff, 1.15);
+      keyL.position.set(220, 320, 240);
+      scene.add(keyL);
+      var fillL = new THREE.DirectionalLight(0xbae6fd, 0.65);
+      fillL.position.set(-240, 140, 180);
+      scene.add(fillL);
+      var rimL = new THREE.DirectionalLight(0x38bdf8, 0.80);
+      rimL.position.set(-40, 180, -280);
+      scene.add(rimL);
+      var bounceL = new THREE.DirectionalLight(0xfef3c7, 0.42);
+      bounceL.position.set(40, -220, 120);
+      scene.add(bounceL);
+
+      // Crisp Technical Ground Grid sitting directly under Base Jig Floor (h = -4.0 mm)
+      var gridHelper = new THREE.GridHelper(440, 44, 0x334155, 0x1e293b);
+      gridHelper.position.y = hY(-4.2);
+      scene.add(gridHelper);
+
+      var guides = buildReferenceGuides();
+      scene.add(guides.angleGroup, guides.bedGroup);
+
+      var kraftTex = makeKraftTexture();
+      var balsaTex = makeBalsaTexture();
+
+      // Materials for Part 1 (Engineering Teal/Cyan PETG) & Part 2 (Safety Amber/Orange PETG)
+      var baseJigMat = new THREE.MeshStandardMaterial({
+        color: 0x0ea5e9,
+        roughness: 0.34,
+        metalness: 0.10,
+        side: THREE.DoubleSide
+      });
+      var upperCrownMat = new THREE.MeshStandardMaterial({
+        color: 0xf59e0b,
+        roughness: 0.34,
+        metalness: 0.12,
+        side: THREE.DoubleSide
+      });
+
+      var state = {
+        slotKey: 'papered', // 'bare' | 'papered' | 'glassed'
+        step: 3,            // 1, 2, 3, 4
+        explodePct: 0,
+        bedPreview: false,
+        showTube: true,
+        showFins: true,
+        showMMT: true,
+        showCrown: true,
+        xrayTube: true,
+        showCallouts: true,
+        selectedPart: null,
+        leftOpen: window.innerWidth >= 980,
+        rightOpen: window.innerWidth >= 1160,
+        rightTab: 'specs',
+        seqPlaying: false,
+        seqElapsed: 0,
+        seqDuration: 9.6
+      };
+
+      // Assembly Object References
+      var objs = {
+        baseJig: null,
+        upperCrown: null,
+        bodyTube: null,
+        mmtRef: null,
+        balsaFins: null,
+        filletZones: null
+      };
+
+      // Smooth Animation Pose State (interpolates between workflow steps & print-bed layout!)
+      var pose = {
+        tubeY: 0,      goalTubeY: 0,
+        finRad: 0,     goalFinRad: 0,
+        finY: 0,       goalFinY: 0,
+        crownY: 0,     goalCrownY: 0,
+        baseX: 0,      goalBaseX: 0,
+        baseZ: 0,      goalBaseZ: 0,
+        baseRotY: 0,   goalBaseRotY: 0,
+        crownX: 0,     goalCrownX: 0,
+        crownZ: 0,     goalCrownZ: 0,
+        crownRotX: 0,  goalCrownRotX: 0,
+        crownRotY: 0,  goalCrownRotY: 0
+      };
+
+      function disposeGroup(g) {
+        if (!g) return;
+        g.traverse(function (c) {
+          if (c.geometry) c.geometry.dispose();
+        });
+      }
+
+      function rebuildAllModels() {
+        var preset = SLOT_PRESETS[state.slotKey];
+
+        Object.keys(objs).forEach(function (k) {
+          if (objs[k]) {
+            scene.remove(objs[k]);
+            disposeGroup(objs[k]);
+            objs[k] = null;
+          }
+        });
+
+        objs.baseJig = buildBaseJigGroup(preset.slotW, baseJigMat, true);
+        objs.upperCrown = buildUpperCrownGroup(preset.slotW, upperCrownMat, true);
+        objs.bodyTube = buildReferenceBodyTubeGroup(kraftTex);
+        objs.mmtRef = buildMMTReferenceGroup();
+        objs.balsaFins = buildTTWFinsGroup(preset.finT, balsaTex);
+        objs.filletZones = buildEpoxyFilletZonesGroup(preset.finT);
+
+        scene.add(objs.baseJig, objs.upperCrown, objs.bodyTube, objs.mmtRef, objs.balsaFins, objs.filletZones);
+
+        applyTubeXray();
+        syncSpecText();
+        updateOpenSCADCode();
+        recomputePoseGoals();
+      }
+
+      function applyTubeXray() {
+        if (!objs.bodyTube || !objs.bodyTube.userData.bodyMat) return;
+        var m = objs.bodyTube.userData.bodyMat;
+        m.transparent = state.xrayTube;
+        m.opacity = state.xrayTube ? 0.36 : 1.0;
+        m.depthWrite = !state.xrayTube;
+        m.needsUpdate = true;
+      }
+
+      // -----------------------------------------------------------------------
+      // F. WORKFLOW STEPS, EXPLODED VIEW, PRINT-BED LAYOUT & ANIMATION
+      // -----------------------------------------------------------------------
+      var STEP_DESCRIPTIONS = {
+        1: 'Step 1: Set Aft Base Jig on a flat table and drop the Ø57.0 mm Kraft body tube onto the Y=0.0 mm shelf (Ø44 mm bore clears the motor retainer).',
+        2: 'Step 2: Slide all 3× TTW balsa fins into the 120.00° guide channels until each trailing edge seats dead flush onto its 9.73° support ramp (10.0 mm aft offset).',
+        3: 'Step 3: Slide the Upper Locking Crown down over the swept leading edges until its 3 indexing legs snap 5.5 mm deep into the Base Jig sockets (0.00° twist).',
+        4: 'Step 4: Apply 30-minute epoxy fillets cleanly through the glowing 9.0 × 18 mm open-air relief cutouts—wet epoxy never touches the 3D-printed jig!'
+      };
+
+      function recomputePoseGoals() {
+        var exp = state.explodePct / 100;
+
+        if (state.bedPreview) {
+          // Nested Side-by-Side 220x220 mm Print-Bed Layout (Part 2 Flipped Upside-Down onto Z=0!)
+          pose.goalBaseX = -26;
+          pose.goalBaseZ = -26;
+          pose.goalBaseRotY = (15 * Math.PI) / 180; // Arms at -15°, 105°, 225° -> open 45° wedge
+
+          pose.goalCrownX = 44;
+          pose.goalCrownZ = 44;
+          pose.goalCrownRotX = Math.PI; // Flip flat top face (h=88) onto floor (h=-4)!
+          pose.goalCrownRotY = (-45 * Math.PI) / 180;
+          // After rotateX(PI), local y = hY(88) = +23 maps to -23. We want it at floor hY(-4) = -69 => shift Y by -46!
+          pose.goalCrownY = hY(-4.0) - (-hY(D.crownH1));
+
+          pose.goalTubeY = 0;
+          pose.goalFinRad = 0;
+          pose.goalFinY = 0;
+          return;
+        }
+
+        // Normal Assembled / Workflow / Exploded Pose
+        pose.goalBaseX = 0;
+        pose.goalBaseZ = 0;
+        pose.goalBaseRotY = 0;
+        pose.goalCrownX = 0;
+        pose.goalCrownZ = 0;
+        pose.goalCrownRotX = 0;
+        pose.goalCrownRotY = 0;
+
+        if (exp > 0.005) {
+          pose.goalTubeY = exp * 68;
+          pose.goalFinRad = exp * 58;
+          pose.goalFinY = exp * 42;
+          pose.goalCrownY = exp * 125;
+        } else if (state.step === 1) {
+          pose.goalTubeY = 0;
+          pose.goalFinRad = 62;
+          pose.goalFinY = 34;
+          pose.goalCrownY = 148;
+        } else if (state.step === 2) {
+          pose.goalTubeY = 0;
+          pose.goalFinRad = 0;
+          pose.goalFinY = 0;
+          pose.goalCrownY = 128;
+        } else {
+          // Step 3 (Locked) & Step 4 (Epoxy Fillets)
+          pose.goalTubeY = 0;
+          pose.goalFinRad = 0;
+          pose.goalFinY = 0;
+          pose.goalCrownY = 0;
+        }
+      }
+
+      function applyCurrentPose() {
+        var isBed = state.bedPreview;
+
+        if (objs.baseJig) {
+          objs.baseJig.position.set(pose.baseX, 0, pose.baseZ);
+          objs.baseJig.rotation.set(0, pose.baseRotY, 0);
+        }
+        if (objs.upperCrown) {
+          objs.upperCrown.visible = isBed ? true : state.showCrown;
+          objs.upperCrown.position.set(pose.crownX, pose.crownY, pose.crownZ);
+          objs.upperCrown.rotation.set(pose.crownRotX, pose.crownRotY, 0);
+        }
+        if (objs.bodyTube) {
+          objs.bodyTube.visible = !isBed && state.showTube;
+          objs.bodyTube.position.y = pose.tubeY;
+        }
+        if (objs.mmtRef) {
+          objs.mmtRef.visible = !isBed && state.showMMT;
+          objs.mmtRef.position.y = pose.tubeY;
+        }
+        if (objs.balsaFins) {
+          objs.balsaFins.visible = !isBed && state.showFins;
+          objs.balsaFins.position.y = pose.finY;
+          objs.balsaFins.userData.finPivots.forEach(function (fp) {
+            fp.position.set(fp.userData.dirX * pose.finRad, 0, fp.userData.dirZ * pose.finRad);
+          });
+        }
+        if (objs.filletZones) {
+          objs.filletZones.visible = !isBed && state.step === 4 && state.explodePct < 5;
+        }
+
+        guides.angleGroup.visible = !isBed && state.showCallouts;
+        guides.bedGroup.visible = isBed;
+      }
+
+      function stepPoseLerp() {
+        var k = 0.14;
+        pose.tubeY += (pose.goalTubeY - pose.tubeY) * k;
+        pose.finRad += (pose.goalFinRad - pose.finRad) * k;
+        pose.finY += (pose.goalFinY - pose.finY) * k;
+        pose.crownY += (pose.goalCrownY - pose.crownY) * k;
+        pose.baseX += (pose.goalBaseX - pose.baseX) * k;
+        pose.baseZ += (pose.goalBaseZ - pose.baseZ) * k;
+        pose.baseRotY += (pose.goalBaseRotY - pose.baseRotY) * k;
+        pose.crownX += (pose.goalCrownX - pose.crownX) * k;
+        pose.crownZ += (pose.goalCrownZ - pose.crownZ) * k;
+        pose.crownRotX += (pose.goalCrownRotX - pose.crownRotX) * k;
+        pose.crownRotY += (pose.goalCrownRotY - pose.crownRotY) * k;
+        applyCurrentPose();
+      }
+
+      function setStepUI(stepNum) {
+        state.step = stepNum;
+        state.bedPreview = false;
+        state.explodePct = 0;
+        document.getElementById('slider-explode').value = 0;
+        document.getElementById('explode-val').textContent = '0%';
+        document.getElementById('step-status-tag').textContent = 'STEP ' + stepNum + '/4';
+        document.getElementById('step-desc-box').textContent = STEP_DESCRIPTIONS[stepNum];
+
+        document.querySelectorAll('.step-btn').forEach(function (b) {
+          var act = Number(b.dataset.step) === stepNum;
+          b.className = act
+            ? 'step-btn py-1.5 px-2 rounded-lg text-[10px] font-semibold bg-amber-500/20 text-amber-200 border border-amber-400/45 text-left transition'
+            : 'step-btn py-1.5 px-2 rounded-lg text-[10px] font-medium text-slate-300 hover:text-white bg-slate-800/70 hover:bg-slate-800 border border-transparent text-left transition';
+        });
+
+        recomputePoseGoals();
+      }
+
+      function stepSequenceAnimation(dt) {
+        if (!state.seqPlaying) return;
+        state.seqElapsed += dt;
+        var t = state.seqElapsed;
+        state.bedPreview = false;
+        state.explodePct = 0;
+        document.getElementById('slider-explode').value = 0;
+        document.getElementById('explode-val').textContent = '0%';
+
+        if (t < 2.2) {
+          // Step 1: Drop Body Tube cleanly into Base Jig Cradle
+          var f1 = Math.min(1, t / 1.8);
+          var e1 = 1 - Math.pow(1 - f1, 3);
+          state.step = 1;
+          pose.goalTubeY = (1 - e1) * 115;
+          pose.goalFinRad = 68;
+          pose.goalFinY = 38;
+          pose.goalCrownY = 165;
+          document.getElementById('step-status-tag').textContent = 'STEP 1/4';
+          document.getElementById('step-desc-box').textContent = STEP_DESCRIPTIONS[1];
+        } else if (t < 4.8) {
+          // Step 2: Slide 3x Balsa Fins radially into channels & drop onto 9.73° ramps
+          var f2 = Math.min(1, (t - 2.2) / 2.0);
+          var e2 = 1 - Math.pow(1 - f2, 3);
+          state.step = 2;
+          pose.goalTubeY = 0;
+          pose.goalFinRad = (1 - e2) * 68;
+          pose.goalFinY = (1 - e2) * 32;
+          pose.goalCrownY = 155;
+          document.getElementById('step-status-tag').textContent = 'STEP 2/4';
+          document.getElementById('step-desc-box').textContent = STEP_DESCRIPTIONS[2];
+        } else if (t < 7.2) {
+          // Step 3: Upper Locking Crown glides down & snaps indexing legs into sockets
+          var f3 = Math.min(1, (t - 4.8) / 1.9);
+          var e3 = 1 - Math.pow(1 - f3, 3);
+          state.step = 3;
+          pose.goalTubeY = 0;
+          pose.goalFinRad = 0;
+          pose.goalFinY = 0;
+          pose.goalCrownY = (1 - e3) * 145;
+          document.getElementById('step-status-tag').textContent = 'STEP 3/4';
+          document.getElementById('step-desc-box').textContent = STEP_DESCRIPTIONS[3];
+        } else if (t < state.seqDuration) {
+          // Step 4: Highlight glowing emerald 9 mm epoxy-relief fillet zones
+          state.step = 4;
+          pose.goalTubeY = 0;
+          pose.goalFinRad = 0;
+          pose.goalFinY = 0;
+          pose.goalCrownY = 0;
+          document.getElementById('step-status-tag').textContent = 'STEP 4/4';
+          document.getElementById('step-desc-box').textContent = STEP_DESCRIPTIONS[4];
+        } else {
+          state.seqPlaying = false;
+          state.seqElapsed = 0;
+          syncPlayBtn();
+          setStepUI(4);
+        }
+
+        document.querySelectorAll('.step-btn').forEach(function (b) {
+          var act = Number(b.dataset.step) === state.step;
+          b.className = act
+            ? 'step-btn py-1.5 px-2 rounded-lg text-[10px] font-semibold bg-amber-500/20 text-amber-200 border border-amber-400/45 text-left transition'
+            : 'step-btn py-1.5 px-2 rounded-lg text-[10px] font-medium text-slate-300 hover:text-white bg-slate-800/70 hover:bg-slate-800 border border-transparent text-left transition';
+        });
+      }
+
+      function syncPlayBtn() {
+        document.getElementById('seq-label').textContent = state.seqPlaying ? 'Pause Sequence' : 'Play Assembly Sequence';
+        document.getElementById('seq-icon').innerHTML = state.seqPlaying
+          ? '<path d="M6 5h4v14H6zm8 0h4v14h-4z" />'
+          : '<path d="M8 5v14l11-7z" />';
+      }
+
+      // -----------------------------------------------------------------------
+      // G. PART METADATA, CLICK INSPECTION & PROJECTED 2D CALLOUTS
+      // -----------------------------------------------------------------------
+      var PART_META = {
+        baseJig: {
+          title: 'Part 1: Aft Base Alignment Jig',
+          swatch: '#0ea5e9',
+          dims: '153 × 184 × 52 mm | Ø57.40 ID Cradle | Ø44.0 Bore | 9.73° TE Ramps',
+          desc: '4.0 mm solid tri-lobe base floor with Ø44.0 mm motor retainer clearance hole, 3× 84° arc towers with recessed 8×4.5×6 mm alignment sockets, and 3× 120° fin arms with 9.73° contoured trailing-edge ramps.'
+        },
+        upperCrown: {
+          title: 'Part 2: Upper Locking Crown',
+          swatch: '#f59e0b',
+          dims: '122 × 142 × 47.5 mm | Y68–88 Ring | 3× Indexing Legs (5.5 mm Lock)',
+          desc: 'Slides over the swept fin leading edges to guarantee 0.00° vertical cant/twist. Features 3× open-ended forks (r=37.5–74 mm) with 1.5 mm lead-in chamfers and 3× indexing legs locking into Base Jig sockets.'
+        },
+        balsaFins: {
+          title: '3× Through-The-Wall (TTW) Balsa Fins',
+          swatch: '#e7c693',
+          dims: 'Root 125 | Tip 48 | Semi-Span 70 (Ø197 Span) | 9.73° TE | 12.8 Tab',
+          desc: 'Seats automatically at the 10.0 mm aft offset on the Base Jig 9.73° ramps while internal 12.8 mm tabs lock flush onto the Ø31.4 mm phenolic MMT between CR-1 and CR-2.'
+        },
+        bodyTube: {
+          title: 'Reference Spiral Kraft Body Tube',
+          swatch: '#b48458',
+          dims: 'Ø57.0 OD / Ø54.0 ID × 220 mm Section | 3× 4.2×125 mm TTW Slots',
+          desc: 'Rests flat on the Base Jig Y=0.0 mm annular shelf with 0.40 mm diametral slip clearance inside the Ø57.40 mm cradle collar.'
+        },
+        mmtRef: {
+          title: 'Internal MMT, Centering Rings & Retainer',
+          swatch: '#7c4a22',
+          dims: 'MMT Ø31.4/29.4 | CR-1 (Y10–14) & CR-2 (Y135–139) | Ø37 Retainer',
+          desc: 'Shows how the 3× TTW fin tabs seat directly onto the Ø31.4 mm motor mount while the Ø37 mm aft screw-on motor retainer passes cleanly through the Base Jig Ø44.0 mm center bore.'
+        }
+      };
+
+      var CALLOUTS = [
+        { id: 'c_crown',  part: 'upperCrown', label: 'Upper Crown Forks (Y68–88)',       pos: [66, hY(82), 0],    dx: 76,  dy: -16 },
+        { id: 'c_leg',    part: 'upperCrown', label: 'Indexing Leg → Base Socket',       pos: [17, hY(47), 29],   dx: 84,  dy: -6  },
+        { id: 'c_relief', part: 'baseJig',    label: '9 × 18 mm Epoxy-Relief Cutout',    pos: [33, hY(28), 0],    dx: 74,  dy: -24 },
+        { id: 'c_ramp',   part: 'baseJig',    label: '9.73° TE Ramp (Y10.0 Aft Offset)', pos: [76, hY(18), 0],    dx: 78,  dy: 22  },
+        { id: 'c_cradle', part: 'baseJig',    label: 'Ø57.40 Cradle (0.40 mm Slip)',     pos: [-34, hY(32), 0],   dx: -84, dy: -10 },
+        { id: 'c_bore',   part: 'baseJig',    label: 'Ø44.0 Retainer Clearance Bore',    pos: [-22, hY(-2), 0],   dx: -82, dy: 24  }
+      ];
+
+      var calloutNodes = [];
+      function buildCalloutDOM() {
+        var layer = document.getElementById('labels-layer');
+        var svg = document.getElementById('leader-svg');
+        layer.innerHTML = '';
+        svg.innerHTML = '';
+        calloutNodes = [];
+
+        CALLOUTS.forEach(function (def) {
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'callout-pin pointer-events-auto cursor-pointer absolute top-0 left-0 -translate-x-1/2 -translate-y-1/2 px-2 py-0.5 rounded-lg bg-slate-950/90 border border-sky-400/55 font-mono-tech text-[10px] font-semibold text-sky-200 whitespace-nowrap shadow-lg hover:bg-sky-500 hover:text-slate-950';
+          btn.textContent = def.label;
+          btn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            showPartHUD(def.part);
+          });
+          layer.appendChild(btn);
+
+          var line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+          line.setAttribute('stroke', 'rgba(56, 189, 248, 0.55)');
+          line.setAttribute('stroke-width', '1.2');
+          svg.appendChild(line);
+
+          var dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          dot.setAttribute('r', '2.4');
+          dot.setAttribute('fill', '#38bdf8');
+          svg.appendChild(dot);
+
+          calloutNodes.push({ def: def, btn: btn, line: line, dot: dot });
+        });
+      }
+
+      var _pVec = new THREE.Vector3();
+      function updateCallouts() {
+        var layer = document.getElementById('labels-layer');
+        var svg = document.getElementById('leader-svg');
+        if (!state.showCallouts || state.bedPreview) {
+          layer.style.display = 'none';
+          svg.style.display = 'none';
+          return;
+        }
+        layer.style.display = 'block';
+        svg.style.display = 'block';
+
+        var w = viewport.clientWidth || window.innerWidth;
+        var h = viewport.clientHeight || window.innerHeight;
+
+        calloutNodes.forEach(function (n) {
+          var def = n.def;
+          if (def.part === 'upperCrown' && !state.showCrown) {
+            n.btn.style.opacity = '0'; n.btn.style.pointerEvents = 'none';
+            n.line.style.display = 'none'; n.dot.style.display = 'none';
+            return;
+          }
+          var yAdd = (def.part === 'upperCrown') ? pose.crownY : 0;
+          _pVec.set(def.pos[0], def.pos[1] + yAdd, def.pos[2]).project(camera);
+          if (_pVec.z > 1 || _pVec.z < -1) {
+            n.btn.style.opacity = '0'; n.btn.style.pointerEvents = 'none';
+            n.line.style.display = 'none'; n.dot.style.display = 'none';
+            return;
+          }
+          var sx = (_pVec.x * 0.5 + 0.5) * w;
+          var sy = (-_pVec.y * 0.5 + 0.5) * h;
+          var bx = sx + def.dx, by = sy + def.dy;
+
+          n.btn.style.opacity = '1';
+          n.btn.style.pointerEvents = 'auto';
+          n.btn.style.transform = 'translate3d(' + bx.toFixed(1) + 'px,' + by.toFixed(1) + 'px,0) translate(-50%,-50%)';
+          n.line.style.display = ''; n.dot.style.display = '';
+          n.line.setAttribute('x1', sx.toFixed(1)); n.line.setAttribute('y1', sy.toFixed(1));
+          n.line.setAttribute('x2', bx.toFixed(1)); n.line.setAttribute('y2', by.toFixed(1));
+          n.dot.setAttribute('cx', sx.toFixed(1)); n.dot.setAttribute('cy', sy.toFixed(1));
+        });
+      }
+
+      function showPartHUD(partId) {
+        state.selectedPart = (state.selectedPart === partId) ? null : partId;
+        var hud = document.getElementById('part-hud');
+        var info = state.selectedPart ? PART_META[state.selectedPart] : null;
+        if (info) {
+          document.getElementById('hud-swatch').style.backgroundColor = info.swatch;
+          document.getElementById('hud-title').textContent = info.title;
+          document.getElementById('hud-dims').textContent = info.dims;
+          document.getElementById('hud-desc').textContent = info.desc;
+          hud.classList.remove('hidden');
+        } else {
+          hud.classList.add('hidden');
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // H. PURE-JS WATERTIGHT BINARY STL GENERATOR (Z-UP, FLAT ON Z = 0)
+      // -----------------------------------------------------------------------
+      function exportGroupToBinarySTL(rootGroup, filename) {
+        rootGroup.updateMatrixWorld(true);
+        var vA = new THREE.Vector3(), vB = new THREE.Vector3(), vC = new THREE.Vector3();
+        var cb = new THREE.Vector3(), ab = new THREE.Vector3();
+
+        var minZ = Infinity;
+        rootGroup.traverse(function (obj) {
+          if (!obj.isMesh || !obj.geometry) return;
+          var pos = obj.geometry.getAttribute('position');
+          if (!pos) return;
+          for (var i = 0; i < pos.count; i++) {
+            vA.fromBufferAttribute(pos, i).applyMatrix4(obj.matrixWorld);
+            if (vA.z < minZ) minZ = vA.z;
+          }
+        });
+        var zShift = isFinite(minZ) ? -minZ : 0;
+
+        var tris = [];
+        rootGroup.traverse(function (obj) {
+          if (!obj.isMesh || !obj.geometry) return;
+          var pos = obj.geometry.getAttribute('position');
+          if (!pos) return;
+          var idx = obj.geometry.index;
+          var mw = obj.matrixWorld;
+
+          function pushFace(i0, i1, i2) {
+            vA.fromBufferAttribute(pos, i0).applyMatrix4(mw); vA.z += zShift;
+            vB.fromBufferAttribute(pos, i1).applyMatrix4(mw); vB.z += zShift;
+            vC.fromBufferAttribute(pos, i2).applyMatrix4(mw); vC.z += zShift;
+            cb.subVectors(vC, vB);
+            ab.subVectors(vA, vB);
+            cb.cross(ab);
+            var len = cb.length();
+            if (len < 1e-10) return;
+            cb.divideScalar(len);
+            tris.push([cb.x, cb.y, cb.z, vA.x, vA.y, vA.z, vB.x, vB.y, vB.z, vC.x, vC.y, vC.z]);
+          }
+
+          if (idx) {
+            for (var i = 0; i < idx.count; i += 3) pushFace(idx.getX(i), idx.getX(i + 1), idx.getX(i + 2));
+          } else {
+            for (var j = 0; j < pos.count; j += 3) pushFace(j, j + 1, j + 2);
+          }
+        });
+
+        var buf = new ArrayBuffer(84 + tris.length * 50);
+        var dv = new DataView(buf);
+        var hdr = 'G135 900mm Rocket Fin Alignment Jig - Binary STL (units: mm)';
+        for (var h = 0; h < hdr.length && h < 80; h++) dv.setUint8(h, hdr.charCodeAt(h));
+        dv.setUint32(80, tris.length, true);
+
+        var off = 84;
+        for (var t = 0; t < tris.length; t++) {
+          var tri = tris[t];
+          for (var k = 0; k < 12; k++) {
+            dv.setFloat32(off, tri[k], true);
+            off += 4;
+          }
+          dv.setUint16(off, 0, true);
+          off += 2;
+        }
+
+        var blob = new Blob([buf], { type: 'application/octet-stream' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1200);
+        showToast('Downloaded ' + filename + ' (' + Math.round(blob.size / 1024) + ' KB)');
+      }
+
+      function handleSTLExport(type) {
+        var preset = SLOT_PRESETS[state.slotKey];
+        var slotTag = preset.slotW.toFixed(1) + 'mm';
+        var dummyMat = new THREE.MeshBasicMaterial();
+        var root = new THREE.Group();
+
+        if (type === 'baseJig') {
+          var bGrp = buildBaseJigGroup(preset.slotW, dummyMat, false);
+          bGrp.rotation.x = Math.PI / 2; // Y-up -> Z-up (base floor flat on Z=0)
+          root.add(bGrp);
+          exportGroupToBinarySTL(root, 'G135_Part1_Aft_Base_Fin_Jig_' + slotTag + '.stl');
+        } else if (type === 'upperCrown') {
+          var cGrp = buildUpperCrownGroup(preset.slotW, dummyMat, false);
+          cGrp.rotation.x = -Math.PI / 2; // Flipped upside-down flat on Z=0, indexing legs UP!
+          root.add(cGrp);
+          exportGroupToBinarySTL(root, 'G135_Part2_Upper_Locking_Crown_FlippedZ0_' + slotTag + '.stl');
+        } else if (type === 'plate') {
+          // Exact 204 x 204 mm nested 2-part print plate inside 220 x 220 mm bed!
+          var bWrap = new THREE.Group();
+          var bP = buildBaseJigGroup(preset.slotW, dummyMat, false);
+          bP.rotation.x = Math.PI / 2;
+          bP.position.z = -hY(D.baseFloorH0);
+          bWrap.add(bP);
+          bWrap.rotation.z = (-15 * Math.PI) / 180;
+          bWrap.position.set(-26, -26, 0);
+          root.add(bWrap);
+
+          var cWrap = new THREE.Group();
+          var cP = buildUpperCrownGroup(preset.slotW, dummyMat, false);
+          cP.rotation.x = -Math.PI / 2;
+          cP.position.z = hY(D.crownH1);
+          cWrap.add(cP);
+          cWrap.rotation.z = (45 * Math.PI) / 180;
+          cWrap.position.set(44, 44, 0);
+          root.add(cWrap);
+
+          exportGroupToBinarySTL(root, 'G135_Fin_Jig_Complete_2Part_Plate_204x204_' + slotTag + '.stl');
+        }
+
+        disposeGroup(root);
+        dummyMat.dispose();
+      }
+
+      // -----------------------------------------------------------------------
+      // I. LIVE PARAMETRIC OPENSCAD CODE GENERATOR (AUTO-SYNCED TO SLOT WIDTH)
+      // -----------------------------------------------------------------------
+      function generateOpenSCADCode(slotW) {
+        return [
+          '// =====================================================================',
+          '// 2-Part Interlocking Fin Alignment Jig — 900 mm / Ø57.0 mm G135 Rocket',
+          '// Units: millimeters (mm) | Support-Free 220x220 mm Bed Ready',
+          '// =====================================================================',
+          '',
+          '$fn = 96;',
+          '',
+          '// --- SELECT PART TO EXPORT ---',
+          '// Options: "assembly" | "base_jig" | "upper_crown" | "print_plate"',
+          'part_to_render = "print_plate";',
+          '',
+          '// --- FIN SLOT CLEARANCE (Auto-synced from CAD Selector) ---',
+          '// 4.3 = Bare 4.0mm balsa | 4.6 = Kraft papered | 4.9 = 2oz fiberglass',
+          'fin_slot_w     = ' + slotW.toFixed(1) + ';',
+          '',
+          '// --- EXACT VERIFIED DIMENSIONS (mm) ---',
+          'body_od        = 57.0;',
+          'cradle_id      = 57.40;    // 0.40 mm diametral slip clearance',
+          'cradle_od      = 69.40;    // 6.0 mm collar wall',
+          'center_bore_d  = 44.0;     // Clears Ø31.4 MMT & Ø37 motor retainer',
+          'base_floor_t   = 4.0;      // Y = -4.0 to 0.0 mm',
+          '',
+          'arm_start_r    = 37.5;     // r = 28.5..37.5 (9.0 mm) open epoxy relief',
+          'arm_end_r      = 95.0;     // Fits cleanly inside 220x220 mm bed',
+          'arm_wall_t     = 5.5;',
+          'arm_top_h      = 48.0;',
+          'lead_chamfer   = 1.5;      // 1.5 mm x 45 deg top/bottom lead-ins',
+          '',
+          '// Contoured 9.73 deg Trailing-Edge Support Ramp: Y(r) = 10 + (12/70)*(r - 28.5)',
+          'te_h_start     = 10.0 + (12.0 / 70.0) * (arm_start_r - 28.5); // 11.54 mm',
+          'te_h_end       = 10.0 + (12.0 / 70.0) * (arm_end_r   - 28.5); // 21.40 mm',
+          '',
+          '// Indexing Sockets & Crown Legs (60°, 180°, 300°)',
+          'tower_top_h    = 46.0;',
+          'socket_r       = 33.1;',
+          'socket_rad_w   = 4.5;',
+          'socket_tan_w   = 8.0;',
+          'socket_depth   = 6.0;      // h = 40.0..46.0',
+          '',
+          'crown_z0       = 68.0;',
+          'crown_z1       = 88.0;',
+          'crown_od       = 86.0;     // Outer bridge ring r = 43.0 mm',
+          'fork_end_r     = 74.0;',
+          'fork_wall_t    = 5.0;',
+          'leg_bottom_z   = 40.5;     // 5.5 mm socket engagement',
+          'leg_clr        = 0.25;     // 0.25 mm/side print clearance',
+          '',
+          'module arc_ring(r_in, r_out, h, a_center, a_span) {',
+          '  rotate([0, 0, a_center - a_span/2])',
+          '    rotate_extrude(angle = a_span)',
+          '      translate([r_in, 0]) square([r_out - r_in, h]);',
+          '}',
+          '',
+          'module aft_base_jig() {',
+          '  hs = fin_slot_w / 2;',
+          '  // 1. Tri-Lobe Y Base Floor (Z = 0..4 mm represents rocket Y = -4..0 mm)',
+          '  difference() {',
+          '    linear_extrude(base_floor_t) union() {',
+          '      circle(r = 39.0);',
+          '      for (a = [0, 120, 240]) rotate([0, 0, a])',
+          '        hull() {',
+          '          translate([36, 0]) circle(r = max(13.5, hs + arm_wall_t + 4.0));',
+          '          translate([arm_end_r - 2.5, 0])',
+          '            square([5.0, 2 * max(9.2, hs + arm_wall_t + 1.2)], center = true);',
+          '        }',
+          '    }',
+          '    translate([0, 0, -0.5]) cylinder(h = base_floor_t + 1, d = center_bore_d);',
+          '  }',
+          '  // 2. Lower Continuous Stiffening Ring (Z = 4..10 mm)',
+          '  translate([0, 0, base_floor_t]) difference() {',
+          '    cylinder(h = 6.0, d = cradle_od);',
+          '    translate([0, 0, -0.5]) cylinder(h = 7.0, d = cradle_id);',
+          '  }',
+          '  // 3. 3x 84° Arc Towers + Recessed Alignment Sockets',
+          '  for (a = [60, 180, 300]) difference() {',
+          '    union() {',
+          '      translate([0, 0, base_floor_t + 6.0])',
+          '        arc_ring(cradle_id/2, cradle_od/2, tower_top_h - 6.0, a, 84);',
+          '      translate([0, 0, base_floor_t + 34.0])',
+          '        arc_ring(cradle_id/2, 37.5, tower_top_h - 34.0, a, 26);',
+          '    }',
+          '    rotate([0, 0, a]) translate([socket_r, 0, base_floor_t + tower_top_h - socket_depth])',
+          '      cube([socket_rad_w, socket_tan_w, socket_depth + 1], center = true);',
+          '  }',
+          '  // 4. 3x Fin Guide Arms + 9.73° Trailing-Edge Support Ramps',
+          '  for (a = [0, 120, 240]) rotate([0, 0, a]) {',
+          '    // Twin Walls with 1.5 mm Top Inner Lead-In Chamfers',
+          '    for (s = [-1, 1])',
+          '      translate([arm_start_r, 0, 0]) rotate([90, 0, 90])',
+          '        linear_extrude(arm_end_r - arm_start_r)',
+          '          polygon(points = [',
+          '            [s * hs, 0], [s * (hs + arm_wall_t), 0],',
+          '            [s * (hs + arm_wall_t), base_floor_t + arm_top_h],',
+          '            [s * (hs + lead_chamfer), base_floor_t + arm_top_h],',
+          '            [s * hs, base_floor_t + arm_top_h - lead_chamfer]',
+          '          ]);',
+          '    // 9.73° Contoured Trailing-Edge Support Ramp',
+          '    translate([0, -(fin_slot_w + 0.4)/2, 0]) rotate([90, 0, 0])',
+          '      linear_extrude(fin_slot_w + 0.4)',
+          '        polygon(points = [',
+          '          [arm_start_r, 0], [arm_end_r, 0],',
+          '          [arm_end_r, base_floor_t + te_h_end],',
+          '          [arm_start_r, base_floor_t + te_h_start]',
+          '        ]);',
+          '  }',
+          '}',
+          '',
+          'module upper_locking_crown() {',
+          '  hs = fin_slot_w / 2;',
+          '  h_ring = crown_z1 - crown_z0;',
+          '  // 1. 3x Cradle Arcs (84°) + Outer Bridge Ring (keeping r = 28.5..37.5 open!)',
+          '  for (a = [60, 180, 300]) {',
+          '    translate([0, 0, crown_z0])',
+          '      arc_ring(cradle_id/2, crown_od/2, h_ring, a, 84);',
+          '    // Downward Indexing Leg (0.25 mm print clearance)',
+          '    rotate([0, 0, a]) translate([socket_r, 0, (leg_bottom_z + crown_z0)/2])',
+          '      cube([socket_rad_w - 2*leg_clr, socket_tan_w - 2*leg_clr, crown_z0 - leg_bottom_z], center = true);',
+          '  }',
+          '  // 2. 3x Open-Ended Forks + Outer Bridges',
+          '  for (a = [0, 120, 240]) rotate([0, 0, a]) {',
+          '    for (s = [-1, 1]) {',
+          '      translate([0, 0, crown_z0])',
+          '        arc_ring(arm_start_r, crown_od/2, h_ring, s * 11.5, 15);',
+          '      translate([arm_start_r, 0, crown_z0]) rotate([90, 0, 90])',
+          '        linear_extrude(fork_end_r - arm_start_r)',
+          '          polygon(points = [',
+          '            [s * (hs + lead_chamfer), 0], [s * (hs + fork_wall_t), 0],',
+          '            [s * (hs + fork_wall_t), h_ring], [s * hs, h_ring],',
+          '            [s * hs, lead_chamfer]',
+          '          ]);',
+          '    }',
+          '  }',
+          '}',
+          '',
+          'if (part_to_render == "base_jig") {',
+          '  aft_base_jig();',
+          '} else if (part_to_render == "upper_crown") {',
+          '  // Flipped upside-down flat on Z=0 for 100% support-free printing',
+          '  translate([0, 0, crown_z1]) rotate([180, 0, 0]) upper_locking_crown();',
+          '} else if (part_to_render == "print_plate") {',
+          '  translate([-26, -26, 0]) rotate([0, 0, -15]) aft_base_jig();',
+          '  translate([44, 44, crown_z1]) rotate([0, 0, 45]) rotate([180, 0, 0]) upper_locking_crown();',
+          '} else {',
+          '  aft_base_jig();',
+          '  translate([0, 0, base_floor_t]) upper_locking_crown();',
+          '}'
+        ].join('\n');
+      }
+
+      var currentSCAD = '';
+      function updateOpenSCADCode() {
+        var preset = SLOT_PRESETS[state.slotKey];
+        currentSCAD = generateOpenSCADCode(preset.slotW);
+        document.getElementById('scad-block').textContent = currentSCAD;
+      }
+
+      function syncSpecText() {
+        var preset = SLOT_PRESETS[state.slotKey];
+        document.getElementById('slot-val-tag').textContent = preset.slotW.toFixed(1) + ' mm';
+        document.getElementById('header-slot-badge').textContent = preset.slotW.toFixed(1) + ' mm SLOT • 120.00°';
+        document.getElementById('spec-slot-val').textContent = preset.slotW.toFixed(2) + ' mm';
+        document.getElementById('spec-slot-sub').textContent = preset.label;
+        document.getElementById('stl-slot-span').textContent = preset.slotW.toFixed(1) + ' mm';
+      }
+
+      // -----------------------------------------------------------------------
+      // J. CAMERA PRESETS, UI EVENT WIRING & RESIZE OBSERVER
+      // -----------------------------------------------------------------------
+      function applyCameraPreset(key) {
+        state.seqPlaying = false;
+        syncPlayBtn();
+
+        if (key === 'bed') {
+          state.bedPreview = true;
+          state.explodePct = 0;
+          document.getElementById('slider-explode').value = 0;
+          document.getElementById('explode-val').textContent = '0%';
+          recomputePoseGoals();
+          setCameraGoal(new THREE.Vector3(0, 265, 190), new THREE.Vector3(8, hY(8), 8), false);
+          showToast('Print-Bed Layout: 204 × 204 mm inside 220 × 220 mm bed (Part 2 flipped Z=0)');
+        } else {
+          state.bedPreview = false;
+          recomputePoseGoals();
+          if (key === 'iso') {
+            setCameraGoal(new THREE.Vector3(185, 145, 255), new THREE.Vector3(0, 8, 0), false);
+          } else if (key === 'top') {
+            setCameraGoal(new THREE.Vector3(0, 355, 8), new THREE.Vector3(0, 0, 0), false);
+          } else if (key === 'ramp') {
+            setCameraGoal(new THREE.Vector3(62, hY(22), 185), new THREE.Vector3(62, hY(22), 0), false);
+          } else if (key === 'fillet') {
+            setCameraGoal(new THREE.Vector3(85, hY(42), 88), new THREE.Vector3(32, hY(36), 0), false);
+          }
+        }
+
+        document.querySelectorAll('.cam-btn').forEach(function (b) {
+          var act = b.dataset.cam === key;
+          if (b.dataset.cam === 'bed') {
+            b.className = act
+              ? 'cam-btn col-span-2 py-1.5 px-2 rounded-xl text-[11px] font-bold text-slate-950 bg-emerald-400 border border-emerald-300 transition'
+              : 'cam-btn col-span-2 py-1.5 px-2 rounded-xl text-[11px] font-semibold text-emerald-200 bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/45 transition';
+          } else {
+            b.className = act
+              ? 'cam-btn py-1.5 px-2 rounded-xl text-[11px] font-semibold bg-sky-500/25 text-sky-200 border border-sky-400/45 transition'
+              : 'cam-btn py-1.5 px-2 rounded-xl text-[11px] font-medium text-slate-300 hover:text-white bg-slate-900 hover:bg-slate-800 border border-slate-700/60 transition';
+          }
+        });
+      }
+
+      function syncPanels() {
+        var lp = document.getElementById('left-panel');
+        var rp = document.getElementById('right-panel');
+        lp.classList.toggle('opacity-0', !state.leftOpen);
+        lp.classList.toggle('scale-95', !state.leftOpen);
+        lp.classList.toggle('pointer-events-none', !state.leftOpen);
+        rp.classList.toggle('opacity-0', !state.rightOpen);
+        rp.classList.toggle('scale-95', !state.rightOpen);
+        rp.classList.toggle('pointer-events-none', !state.rightOpen);
+      }
+
+      var toastTimer = null;
+      function showToast(msg) {
+        var box = document.getElementById('toast-box');
+        document.getElementById('toast-msg').textContent = msg;
+        box.classList.remove('opacity-0', 'translate-y-2');
+        box.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          box.classList.add('opacity-0', 'translate-y-2');
+          box.classList.remove('opacity-100', 'translate-y-0');
+        }, 3200);
+      }
+
+      // Wire Controls
+      document.getElementById('left-toggle-btn').addEventListener('click', function () {
+        state.leftOpen = !state.leftOpen;
+        if (window.innerWidth < 768 && state.leftOpen) state.rightOpen = false;
+        syncPanels();
+      });
+      document.getElementById('right-toggle-btn').addEventListener('click', function () {
+        state.rightOpen = !state.rightOpen;
+        if (window.innerWidth < 768 && state.rightOpen) state.leftOpen = false;
+        syncPanels();
+      });
+
+      // Right Panel Tabs
+      document.querySelectorAll('.rtab-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.rightTab = btn.dataset.rtab;
+          document.querySelectorAll('.rtab-btn').forEach(function (b) {
+            var act = b.dataset.rtab === state.rightTab;
+            b.className = act
+              ? 'rtab-btn py-1.5 px-1.5 rounded-xl text-[11px] font-semibold bg-sky-500/25 text-sky-200 border border-sky-400/45 transition'
+              : 'rtab-btn py-1.5 px-1.5 rounded-xl text-[11px] font-semibold text-slate-400 hover:text-white border border-transparent transition';
+          });
+          document.getElementById('rtab-specs').classList.toggle('hidden', state.rightTab !== 'specs');
+          document.getElementById('rtab-stl').classList.toggle('hidden', state.rightTab !== 'stl');
+          document.getElementById('rtab-scad').classList.toggle('hidden', state.rightTab !== 'scad');
+        });
+      });
+
+      // Fin Slot Clearance Selector
+      document.querySelectorAll('.slot-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var key = btn.dataset.slot;
+          if (state.slotKey === key) return;
+          state.slotKey = key;
+          document.querySelectorAll('.slot-btn').forEach(function (b) {
+            var act = b.dataset.slot === key;
+            b.className = act
+              ? 'slot-btn w-full py-1.5 px-2.5 rounded-lg text-left text-[11px] font-semibold bg-sky-500/25 text-sky-200 border border-sky-400/50 flex items-center justify-between transition'
+              : 'slot-btn w-full py-1.5 px-2.5 rounded-lg text-left text-[11px] font-medium text-slate-400 hover:text-white border border-transparent flex items-center justify-between transition';
+          });
+          rebuildAllModels();
+          showToast('Updated 3D CAD, STL & OpenSCAD to ' + SLOT_PRESETS[key].slotW.toFixed(1) + ' mm fin slots');
+        });
+      });
+
+      // Workflow Step Buttons
+      document.querySelectorAll('.step-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.seqPlaying = false;
+          syncPlayBtn();
+          setStepUI(Number(btn.dataset.step));
+        });
+      });
+
+      // Play Assembly Sequence & Reset
+      document.getElementById('btn-play-seq').addEventListener('click', function () {
+        if (!state.seqPlaying) {
+          state.bedPreview = false;
+          state.explodePct = 0;
+          document.getElementById('slider-explode').value = 0;
+          document.getElementById('explode-val').textContent = '0%';
+          state.seqElapsed = 0;
+          state.seqPlaying = true;
+          pose.tubeY = 115; pose.finRad = 68; pose.finY = 38; pose.crownY = 165;
+        } else {
+          state.seqPlaying = false;
+        }
+        syncPlayBtn();
+      });
+
+      document.getElementById('btn-reset-seq').addEventListener('click', function () {
+        state.seqPlaying = false;
+        state.seqElapsed = 0;
+        syncPlayBtn();
+        setStepUI(3);
+        applyCameraPreset('iso');
+      });
+
+      // Exploded View Slider
+      document.getElementById('slider-explode').addEventListener('input', function (e) {
+        state.seqPlaying = false;
+        state.bedPreview = false;
+        syncPlayBtn();
+        state.explodePct = Number(e.target.value);
+        document.getElementById('explode-val').textContent = state.explodePct + '%';
+        recomputePoseGoals();
+      });
+
+      // Display Toggles
+      document.getElementById('tog-tube').addEventListener('change', function (e) { state.showTube = e.target.checked; });
+      document.getElementById('tog-fins').addEventListener('change', function (e) { state.showFins = e.target.checked; });
+      document.getElementById('tog-mmt').addEventListener('change', function (e) { state.showMMT = e.target.checked; });
+      document.getElementById('tog-crown').addEventListener('change', function (e) { state.showCrown = e.target.checked; });
+      document.getElementById('tog-xray').addEventListener('change', function (e) {
+        state.xrayTube = e.target.checked;
+        applyTubeXray();
+      });
+      document.getElementById('tog-callouts').addEventListener('change', function (e) { state.showCallouts = e.target.checked; });
+
+      // Camera Presets
+      document.querySelectorAll('.cam-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () { applyCameraPreset(btn.dataset.cam); });
+      });
+
+      // HUD Close
+      document.getElementById('hud-close').addEventListener('click', function () {
+        state.selectedPart = null;
+        document.getElementById('part-hud').classList.add('hidden');
+      });
+
+      // STL Exports
+      document.querySelectorAll('.stl-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () { handleSTLExport(btn.dataset.stl); });
+      });
+
+      // OpenSCAD Copy & Download
+      document.getElementById('btn-copy-scad').addEventListener('click', function () {
+        try {
+          var ta = document.createElement('textarea');
+          ta.value = currentSCAD;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast('OpenSCAD code copied to clipboard!');
+        } catch (err) {
+          showToast('Please select and copy the code manually.');
+        }
+      });
+
+      document.getElementById('btn-dl-scad').addEventListener('click', function () {
+        var preset = SLOT_PRESETS[state.slotKey];
+        var blob = new Blob([currentSCAD], { type: 'text/plain;charset=utf-8' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'G135_fin_alignment_jig_' + preset.slotW.toFixed(1) + 'mm.scad';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        showToast('Downloaded G135_fin_alignment_jig_' + preset.slotW.toFixed(1) + 'mm.scad');
+      });
+
+      // Inline Camera Controls + Click Raycast Selection
+      var raycaster = new THREE.Raycaster();
+      var ndc = new THREE.Vector2();
+      attachInlineControls(renderer.domElement, camera, function (cx, cy) {
+        var rect = renderer.domElement.getBoundingClientRect();
+        ndc.x = ((cx - rect.left) / rect.width) * 2 - 1;
+        ndc.y = -((cy - rect.top) / rect.height) * 2 + 1;
+        raycaster.setFromCamera(ndc, camera);
+        var targets = [];
+        [objs.baseJig, objs.upperCrown, objs.balsaFins, objs.bodyTube, objs.mmtRef].forEach(function (grp) {
+          if (!grp || !grp.visible) return;
+          grp.traverse(function (c) { if (c.isMesh && c.userData.partId) targets.push(c); });
+        });
+        var hits = raycaster.intersectObjects(targets, false);
+        if (hits.length > 0 && hits[0].object.userData.partId) {
+          showPartHUD(hits[0].object.userData.partId);
+        } else if (state.selectedPart) {
+          state.selectedPart = null;
+          document.getElementById('part-hud').classList.add('hidden');
+        }
+      });
+
+      // ResizeObserver + Window Resize Sync (Guaranteed Non-Zero Viewport)
+      function syncViewportSize() {
+        var w = viewport.clientWidth || window.innerWidth || 900;
+        var h = viewport.clientHeight || window.innerHeight || 650;
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h, false);
+      }
+      if (typeof ResizeObserver !== 'undefined') {
+        new ResizeObserver(syncViewportSize).observe(viewport);
+      }
+      window.addEventListener('resize', syncViewportSize);
+
+      // Build Scene Immediately & Start Render Loop
+      buildCalloutDOM();
+      rebuildAllModels();
+      syncPanels();
+      syncViewportSize();
+      setStatus(true, 'WebGL Active • 1:1 Scale (mm) • 204×204 mm Bed');
+
+      var lastNow = performance.now();
+      function animate(now) {
+        requestAnimationFrame(animate);
+        var dt = Math.min((now - lastNow) / 1000, 0.05);
+        lastNow = now;
+
+        if (state.seqPlaying) stepSequenceAnimation(dt);
+        stepPoseLerp();
+        tickCamera(camera);
+        renderer.render(scene, camera);
+        updateCallouts();
+      }
+      requestAnimationFrame(animate);
+    }
+  </script>
+</body>
+</html>
